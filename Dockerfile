@@ -37,7 +37,7 @@ COPY docker/php.ini /usr/local/etc/php/conf.d/ppid.ini
 COPY docker/entrypoint.sh /usr/local/bin/ppid-entrypoint
 
 RUN mkdir -p /var/www/storage/app/public /var/www/storage/app/private/quarantine /var/www/storage/framework/cache /var/www/storage/framework/sessions /var/www/storage/framework/views /var/www/bootstrap/cache \
-    && chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache \
+    && chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache /var/www/public \
     && find /var/www -type d -exec chmod 0755 {} + \
     && find /var/www -type f -exec chmod 0644 {} + \
     && chmod +x /usr/local/bin/ppid-entrypoint
