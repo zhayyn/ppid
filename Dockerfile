@@ -14,7 +14,7 @@ COPY public ./public
 COPY index.html vite.config.ts tsconfig.json metadata.json ./
 RUN npm run lint && npm run build
 
-FROM php:8.3-fpm-bookworm AS app
+FROM php:8.4-fpm-bookworm AS app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -38,8 +38,8 @@ COPY docker/entrypoint.sh /usr/local/bin/ppid-entrypoint
 
 RUN mkdir -p /var/www/storage/app/public /var/www/storage/app/private/quarantine /var/www/storage/framework/cache /var/www/storage/framework/sessions /var/www/storage/framework/views /var/www/bootstrap/cache \
     && chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache \
-    && find /var/www -type d -exec chmod 0755 {} \; \
-    && find /var/www -type f -exec chmod 0644 {} \; \
+    && find /var/www -type d -exec chmod 0755 {} + \
+    && find /var/www -type f -exec chmod 0644 {} + \
     && chmod +x /usr/local/bin/ppid-entrypoint
 
 USER www-data
