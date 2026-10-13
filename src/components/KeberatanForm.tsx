@@ -295,7 +295,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
             {/* Print Document Area */}
             <div className="p-8 text-slate-900 text-xs sm:text-sm print-page">
               <div className="border-b-2 border-slate-900 pb-3 mb-4 flex items-center gap-4">
-                <CourtEmblem size={56} />
+                <CourtEmblem size={64} variant="document" />
                 <div className="flex-1 text-center">
                   <h4 className="text-xs uppercase font-bold text-slate-700">PENGADILAN AGAMA SEMARANG KELAS 1-A</h4>
                   <h3 className="text-sm sm:text-base font-extrabold uppercase">TANDA TERIMA PENGAJUAN KEBERATAN INFORMASI</h3>

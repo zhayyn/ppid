@@ -55,7 +55,7 @@ export const TandaTerimaModal: React.FC<TandaTerimaModalProps> = ({ data, onClos
           {/* KOP SURAT RESMI PENGADILAN AGAMA SEMARANG */}
           <div className="border-b-4 border-double border-slate-900 pb-4 mb-6">
             <div className="flex items-center gap-5 justify-between">
-              <CourtEmblem size={70} />
+              <CourtEmblem size={76} variant="document" />
               <div className="text-center flex-1">
                 <h4 className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-slate-700">
                   Mahkamah Agung Republik Indonesia
