@@ -6,7 +6,6 @@ import { TopBarAccessibility } from './components/TopBarAccessibility';
 import { HeaderNavbar } from './components/HeaderNavbar';
 import { HeroSection } from './components/HeroSection';
 import { AdvancedSearchModal } from './components/AdvancedSearchModal';
-import { DatabaseRumahwebModal } from './components/DatabaseRumahwebModal';
 import { PermohonanForm } from './components/PermohonanForm';
 import { TrackingTiket } from './components/TrackingTiket';
 import { DaftarInformasiPublik } from './components/DaftarInformasiPublik';
@@ -112,9 +111,6 @@ export default function App() {
   // Advanced Search Modal State
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [searchModalInitialQuery, setSearchModalInitialQuery] = useState('');
-
-  // Database Guide Modal State
-  const [isDatabaseModalOpen, setIsDatabaseModalOpen] = useState(false);
 
   // Global Keyboard Shortcut for Search (Ctrl+K or Cmd+K)
   useEffect(() => {
@@ -240,7 +236,6 @@ export default function App() {
         setFontSize={setFontSize}
         isDarkMode={isDarkMode}
         setIsDarkMode={setIsDarkMode}
-        onOpenDatabaseGuide={() => setIsDatabaseModalOpen(true)}
         language={language}
         setLanguage={setLanguage}
         t={t}
@@ -422,7 +417,6 @@ export default function App() {
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        onOpenDatabaseModal={() => setIsDatabaseModalOpen(true)}
       />
 
       {/* 5. Floating WhatsApp Sinofita Quick Contact */}
@@ -434,14 +428,6 @@ export default function App() {
         onClose={() => setIsSearchModalOpen(false)}
         initialQuery={searchModalInitialQuery}
         onSelectItem={handleSelectSearchItem}
-      />
-
-      {/* 7. Pusat Database & Integrasi Rumahweb Modal */}
-      <DatabaseRumahwebModal
-        isOpen={isDatabaseModalOpen}
-        onClose={() => setIsDatabaseModalOpen(false)}
-        permohonanList={permohonanList}
-        keberatanList={keberatanList}
       />
     </div>
   );

@@ -5,10 +5,9 @@ import { InstitutionalMarks } from './InstitutionalMarks';
 
 interface FooterProps {
   onNavClick: (tab: string) => void;
-  onOpenDatabaseModal?: () => void;
 }
 
-export const FooterSection: React.FC<FooterProps> = ({ onNavClick, onOpenDatabaseModal }) => {
+export const FooterSection: React.FC<FooterProps> = ({ onNavClick }) => {
   return (
     <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 text-xs no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
@@ -103,16 +102,6 @@ export const FooterSection: React.FC<FooterProps> = ({ onNavClick, onOpenDatabas
                   Pengajuan Keberatan Informasi
                 </button>
               </li>
-              {onOpenDatabaseModal && (
-                <li>
-                  <button
-                    onClick={onOpenDatabaseModal}
-                    className="text-emerald-400 hover:text-emerald-300 transition-colors font-medium"
-                  >
-                    Database & Panduan Rumahweb
-                  </button>
-                </li>
-              )}
             </ul>
           </div>
 

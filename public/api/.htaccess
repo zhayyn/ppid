@@ -1,5 +1,0 @@
-Options -Indexes
-
-<FilesMatch "^_bootstrap\.php$">
-    Require all denied
-</FilesMatch>

@@ -4,7 +4,6 @@ export interface Translations {
   topbar: {
     ptspHours: string;
     waSinofita: string;
-    databaseBtn: string;
     fontSizeLabel: string;
     lightMode: string;
     darkMode: string;
@@ -68,7 +67,6 @@ export const TRANSLATION_MAP: Record<Language, Translations> = {
     topbar: {
       ptspHours: 'Jam PTSP: Sen–Kam 08:00–16:30 · Jum 08:00–17:00 WIB',
       waSinofita: 'WhatsApp Sinofita: 0821-3872-2020',
-      databaseBtn: 'Database Rumahweb',
       fontSizeLabel: 'Ukuran:',
       lightMode: 'Terang',
       darkMode: 'Gelap',
@@ -130,7 +128,6 @@ export const TRANSLATION_MAP: Record<Language, Translations> = {
     topbar: {
       ptspHours: 'ساعات العمل: الإثنين-الخميس ٠٨:٠٠-١٦:٣٠ · الجمعة ٠٨:٠٠-١٧:٠٠',
       waSinofita: 'واتساب سينوفيتا: ٠٨٢١-٣٨٧٢-٢٠٢٠',
-      databaseBtn: 'قاعدة بيانات الاستضافة',
       fontSizeLabel: 'الخط:',
       lightMode: 'فاتح',
       darkMode: 'داكن',
@@ -192,7 +189,6 @@ export const TRANSLATION_MAP: Record<Language, Translations> = {
     topbar: {
       ptspHours: 'Service Hours: Mon–Thu 08:00–16:30 · Fri 08:00–17:00 WIB',
       waSinofita: 'WhatsApp Sinofita: 0821-3872-2020',
-      databaseBtn: 'Hosting Database',
       fontSizeLabel: 'Font:',
       lightMode: 'Light',
       darkMode: 'Dark',

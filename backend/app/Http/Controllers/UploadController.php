@@ -11,7 +11,7 @@ class UploadController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
-        $request->validate(['document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:51200']]);
+        $request->validate(['document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120']]);
         $file = $request->file('document');
         $mime = $file->getMimeType();
         $contents = file_get_contents($file->getRealPath());

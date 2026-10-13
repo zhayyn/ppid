@@ -42,20 +42,14 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-8 h-20">
-          {/* Zone 1: Brand Wordmark */}
+          {/* Zone 1: Official Emblem Brand */}
           <button
             onClick={() => handleNavClick('beranda')}
-            className="flex items-center gap-3 text-left group focus:outline-hidden"
+            className="flex items-center gap-3 text-left group focus:outline-hidden shrink-0 hover:opacity-90 transition-opacity"
+            title="PPID Pengadilan Agama Semarang"
+            aria-label="PPID Pengadilan Agama Semarang"
           >
-            <CourtEmblem size={44} />
-            <div className="flex flex-col">
-              <span className="text-xs uppercase tracking-wider font-bold text-emerald-800">
-                {t.navbar.brandTitle}
-              </span>
-              <span className="text-base font-extrabold tracking-tight text-slate-900 group-hover:text-emerald-700 transition-colors">
-                {t.navbar.brandSubtitle}
-              </span>
-            </div>
+            <CourtEmblem size={48} />
           </button>
 
           {/* Zone 2: 4–5 single-line clean nav links */}
