@@ -28,7 +28,7 @@ const MarkImage: React.FC<MarkImageProps> = ({ src, alt, fallback, className = '
 
 export const InstitutionalMarks: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   return (
-    <div className={`flex items-center gap-3 flex-wrap justify-center`}>
+    <div className={`flex items-center gap-3 flex-wrap ${compact ? 'justify-start' : 'justify-center'}`}>
       <MarkImage
         src={topDigital2025}
         alt="It Works Top Digital Awards 2025"
