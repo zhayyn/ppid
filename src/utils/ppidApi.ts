@@ -4,13 +4,45 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
 type LaravelResponse<T> = { data: T };
 
+let currentLanguage: 'id' | 'ar' | 'en' = 'id';
+
+export function setApiLanguage(lang: 'id' | 'ar' | 'en') {
+  currentLanguage = lang;
+}
+
+export function getApiLanguage(): 'id' | 'ar' | 'en' {
+  return currentLanguage;
+}
+
+export function translateErrorMessage(msg: string, lang: 'id' | 'ar' | 'en' = currentLanguage): string {
+  if (!msg) return msg;
+  const lower = msg.toLowerCase();
+  if (lower.includes('national id') && (lower.includes('16 digit') || lower.includes('16 digits'))) {
+    if (lang === 'id') return 'Nomor Induk Kependudukan (NIK) harus terdiri dari 16 digit angka.';
+    if (lang === 'ar') return 'يجب أن يتكون رقم الهوية الوطنية (NIK) من ١٦ رقمًا.';
+    return 'The national ID field must be 16 digits.';
+  }
+  if (lower.includes('national id') && lower.includes('required')) {
+    if (lang === 'id') return 'Nomor Induk Kependudukan (NIK) wajib diisi.';
+    if (lang === 'ar') return 'حقل رقم الهوية الوطنية (NIK) مطلوب.';
+    return 'The national ID field is required.';
+  }
+  return msg;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
   if (!(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
+  if (!headers.has('Accept-Language')) {
+    headers.set('Accept-Language', currentLanguage);
+  }
 
   const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.message || 'Server tidak dapat memproses permintaan.');
+  if (!response.ok) {
+    const rawMsg = payload.message || 'Server tidak dapat memproses permintaan.';
+    throw new Error(translateErrorMessage(rawMsg, currentLanguage));
+  }
   return payload as T;
 }
 

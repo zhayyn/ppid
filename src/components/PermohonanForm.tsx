@@ -3,14 +3,16 @@ import { PermohonanInformasi, KategoriPemohon, CaraMemperoleh, CaraMendapatkanSa
 import { FileText, Send, Upload, Sparkles, CheckSquare, Info, ShieldAlert } from 'lucide-react';
 import { TandaTerimaModal } from './TandaTerimaModal';
 import { LegalCitationHover } from './LegalCitationHover';
-import { createPermohonan, uploadIdentity } from '../utils/ppidApi';
+import { createPermohonan, uploadIdentity, translateErrorMessage } from '../utils/ppidApi';
+import { Language } from '../utils/translations';
 
 interface PermohonanFormProps {
   onSuccessSubmit: (newItem: PermohonanInformasi) => void;
   onTrack: (regNumber: string) => void;
+  language?: Language;
 }
 
-export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit, onTrack }) => {
+export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit, onTrack, language = 'id' }) => {
   const [kategoriPemohon, setKategoriPemohon] = useState<KategoriPemohon>('Perorangan');
   const [namaLengkap, setNamaLengkap] = useState('');
   const [nik, setNik] = useState('');
@@ -131,15 +133,37 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage('');
+    const valMsg = {
+      id: {
+        required: 'Mohon lengkapi seluruh kolom isian bertanda bintang (*).',
+        terms: 'Anda wajib menyetujui pernyataan hak dan ketentuan keterbukaan informasi.',
+        nik: 'Nomor Induk Kependudukan (NIK) harus terdiri dari 16 digit angka.',
+      },
+      ar: {
+        required: 'يرجى ملء جميع الحقول المطلوبة (*).',
+        terms: 'يجب عليك الموافقة على بيان الشروط والأحكام.',
+        nik: 'يجب أن يتكون رقم الهوية الوطنية (NIK) من ١٦ رقمًا.',
+      },
+      en: {
+        required: 'Please complete all required fields marked with (*).',
+        terms: 'You must agree to the terms and privacy statement.',
+        nik: 'The national ID field must be 16 digits.',
+      },
+    }[language];
 
     if (!namaLengkap || !nik || !nomorTelepon || !email || !alamat || !rincianInformasi || !tujuanPenggunaan) {
-      setErrorMessage('Mohon lengkapi seluruh kolom isian bertanda bintang (*).');
+      setErrorMessage(valMsg.required);
+      return;
+    }
+
+    const cleanNik = nik.trim();
+    if (!/^\d{16}$/.test(cleanNik)) {
+      setErrorMessage(valMsg.nik);
       return;
     }
 
     if (!setujuKetentuan) {
-      setErrorMessage('Anda wajib menyetujui pernyataan hak dan ketentuan keterbukaan informasi.');
+      setErrorMessage(valMsg.terms);
       return;
     }
 
@@ -205,7 +229,8 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
       onSuccessSubmit(persistedPermohonan);
       setSubmittedData(persistedPermohonan);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Permohonan gagal disimpan ke server.');
+      const raw = error instanceof Error ? error.message : 'Permohonan gagal disimpan ke server.';
+      setErrorMessage(translateErrorMessage(raw, language));
     } finally {
       setIsSubmitting(false);
     }
@@ -334,7 +359,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 required
                 maxLength={16}
                 value={nik}
-                onChange={(e) => setNik(e.target.value)}
+                onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))}
                 placeholder="Contoh: 3374012345670001"
                 className="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
               />

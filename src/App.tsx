@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PermohonanInformasi, KeberatanInformasi } from './types/ppid';
 import { SearchItem } from './utils/searchIndex';
 import { Language, TRANSLATION_MAP } from './utils/translations';
+import { setApiLanguage } from './utils/ppidApi';
 import { TopBarAccessibility } from './components/TopBarAccessibility';
 import { HeaderNavbar } from './components/HeaderNavbar';
 import { HeroSection } from './components/HeroSection';
@@ -101,6 +102,10 @@ export default function App() {
   });
 
   const t = TRANSLATION_MAP[language] || TRANSLATION_MAP.id;
+
+  useEffect(() => {
+    setApiLanguage(language);
+  }, [language]);
 
   if (typeof window !== 'undefined' && window.location.pathname === '/admin') {
     return <AdminPortal />;
@@ -375,6 +380,7 @@ export default function App() {
           <PermohonanForm
             onSuccessSubmit={handleNewPermohonan}
             onTrack={handleTrackTicket}
+            language={language}
           />
         )}
 
@@ -405,7 +411,10 @@ export default function App() {
         )}
 
         {activeTab === 'keberatan' && (
-          <KeberatanForm onSuccessSubmitKeberatan={handleNewKeberatan} />
+          <KeberatanForm
+            onSuccessSubmitKeberatan={handleNewKeberatan}
+            language={language}
+          />
         )}
 
         {activeTab === 'kontak' && <KontakLokasi />}

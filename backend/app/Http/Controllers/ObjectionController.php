@@ -10,6 +10,18 @@ class ObjectionController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
+        $lang = strtolower((string) ($request->header('Accept-Language') ?: $request->input('lang', 'id')));
+        if (str_starts_with($lang, 'en')) {
+            $nationalIdDigitsMsg = 'The national ID field must be 16 digits.';
+            $nationalIdReqMsg = 'The national ID field is required.';
+        } elseif (str_starts_with($lang, 'ar')) {
+            $nationalIdDigitsMsg = 'يجب أن يتكون رقم الهوية الوطنية (NIK) من ١٦ رقمًا.';
+            $nationalIdReqMsg = 'حقل رقم الهوية الوطنية مطلوب.';
+        } else {
+            $nationalIdDigitsMsg = 'Nomor Induk Kependudukan (NIK) harus terdiri dari 16 digit angka.';
+            $nationalIdReqMsg = 'Nomor Induk Kependudukan (NIK) wajib diisi.';
+        }
+
         $data = $request->validate([
             'registration_number' => ['required', 'string', 'exists:information_requests,registration_number'],
             'applicant_name' => ['required', 'string', 'max:150'],
@@ -18,6 +30,9 @@ class ObjectionController extends Controller
             'email' => ['required', 'email', 'max:150'],
             'reason' => ['required', 'string', 'max:255'],
             'explanation' => ['required', 'string', 'max:10000'],
+        ], [
+            'national_id.digits' => $nationalIdDigitsMsg,
+            'national_id.required' => $nationalIdReqMsg,
         ]);
 
         $record = Objection::create([

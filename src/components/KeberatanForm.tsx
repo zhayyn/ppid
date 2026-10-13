@@ -3,13 +3,15 @@ import { AlasanKeberatan, KeberatanInformasi } from '../types/ppid';
 import { AlertCircle, Send, CheckCircle2, ShieldAlert, Printer, X, FileText } from 'lucide-react';
 import { CourtEmblem } from './CourtEmblem';
 import { LegalCitationHover } from './LegalCitationHover';
-import { createKeberatan } from '../utils/ppidApi';
+import { createKeberatan, translateErrorMessage } from '../utils/ppidApi';
+import { Language } from '../utils/translations';
 
 interface KeberatanFormProps {
   onSuccessSubmitKeberatan: (item: KeberatanInformasi) => void;
+  language?: Language;
 }
 
-export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeberatan }) => {
+export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeberatan, language = 'id' }) => {
   const [nomorRegistrasiAsal, setNomorRegistrasiAsal] = useState('');
   const [namaPemohon, setNamaPemohon] = useState('');
   const [nik, setNik] = useState('');
@@ -35,8 +37,29 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
     e.preventDefault();
     setErrorMessage('');
 
+    const valMsg = {
+      id: {
+        required: 'Mohon lengkapi semua kolom bertanda bintang (*).',
+        nik: 'Nomor Induk Kependudukan (NIK) harus terdiri dari 16 digit angka.',
+      },
+      ar: {
+        required: 'يرجى ملء جميع الحقول المطلوبة (*).',
+        nik: 'يجب أن يتكون رقم الهوية الوطنية (NIK) من ١٦ رقمًا.',
+      },
+      en: {
+        required: 'Please complete all required fields marked with (*).',
+        nik: 'The national ID field must be 16 digits.',
+      },
+    }[language];
+
     if (!nomorRegistrasiAsal || !namaPemohon || !nik || !nomorTelepon || !email || !penjelasanKeberatan) {
-      setErrorMessage('Mohon lengkapi semua kolom bertanda bintang (*).');
+      setErrorMessage(valMsg.required);
+      return;
+    }
+
+    const cleanNik = nik.trim();
+    if (!/^\d{16}$/.test(cleanNik)) {
+      setErrorMessage(valMsg.nik);
       return;
     }
 
@@ -71,7 +94,8 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
       onSuccessSubmitKeberatan(persistedKeberatan);
       setSubmittedKeberatan(persistedKeberatan);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Keberatan gagal disimpan ke server.');
+      const raw = error instanceof Error ? error.message : 'Keberatan gagal disimpan ke server.';
+      setErrorMessage(translateErrorMessage(raw, language));
     } finally {
       setIsSubmitting(false);
     }
@@ -148,7 +172,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
               required
               maxLength={16}
               value={nik}
-              onChange={(e) => setNik(e.target.value)}
+              onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))}
               placeholder="16 digit NIK"
               className="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent"
             />

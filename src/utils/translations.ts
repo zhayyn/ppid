@@ -60,6 +60,13 @@ export interface Translations {
     viewAllBtn: string;
     downloadDoc: string;
   };
+  validation: {
+    nikDigits: string;
+    nikRequired: string;
+    completeRequiredFields: string;
+    termsAgreement: string;
+    submitError: string;
+  };
 }
 
 export const TRANSLATION_MAP: Record<Language, Translations> = {
@@ -123,6 +130,13 @@ export const TRANSLATION_MAP: Record<Language, Translations> = {
       viewAllBtn: 'Lihat Semua Dokumen (DIP)',
       downloadDoc: 'Unduh Dokumen →',
     },
+    validation: {
+      nikDigits: 'Nomor Induk Kependudukan (NIK) harus terdiri dari 16 digit angka.',
+      nikRequired: 'Nomor Induk Kependudukan (NIK) wajib diisi.',
+      completeRequiredFields: 'Mohon lengkapi seluruh kolom isian bertanda bintang (*).',
+      termsAgreement: 'Anda wajib menyetujui pernyataan hak dan ketentuan keterbukaan informasi.',
+      submitError: 'Permohonan gagal disimpan ke server.',
+    },
   },
   ar: {
     topbar: {
@@ -184,6 +198,13 @@ export const TRANSLATION_MAP: Record<Language, Translations> = {
       viewAllBtn: 'عرض جميع وثائق الدليل (DIP)',
       downloadDoc: 'تحميل الوثيقة ←',
     },
+    validation: {
+      nikDigits: 'يجب أن يتكون رقم الهوية الوطنية (NIK) من ١٦ رقمًا.',
+      nikRequired: 'حقل رقم الهوية الوطنية (NIK) مطلوب.',
+      completeRequiredFields: 'يرجى ملء جميع الحقول المطلوبة (*).',
+      termsAgreement: 'يجب عليك الموافقة على بيان الشروط والأحكام.',
+      submitError: 'فشل في حفظ الطلب على الخادم.',
+    },
   },
   en: {
     topbar: {
@@ -244,6 +265,13 @@ export const TRANSLATION_MAP: Record<Language, Translations> = {
       dipSubtitle: 'Fast access to planning documents, DIPA budgets, and judicial performance standards of PA Semarang.',
       viewAllBtn: 'View All Documents (DIP)',
       downloadDoc: 'Download Document →',
+    },
+    validation: {
+      nikDigits: 'The national ID field must be 16 digits.',
+      nikRequired: 'The national ID field is required.',
+      completeRequiredFields: 'Please complete all required fields marked with (*).',
+      termsAgreement: 'You must agree to the terms and privacy statement.',
+      submitError: 'Failed to submit request to the server.',
     },
   },
 };
