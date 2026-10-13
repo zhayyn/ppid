@@ -10,13 +10,20 @@ interface TandaTerimaModalProps {
 }
 
 export const TandaTerimaModal: React.FC<TandaTerimaModalProps> = ({ data, onClose, onTrack }) => {
+  React.useEffect(() => {
+    document.body.classList.add('has-print-modal');
+    return () => {
+      document.body.classList.remove('has-print-modal');
+    };
+  }, []);
+
   const handlePrint = () => {
     window.print();
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 print-modal-overlay">
+      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[92vh] print-modal-card">
         {/* Modal Header Toolbar (Hidden in Print) */}
         <div className="p-4 bg-slate-900 text-white flex items-center justify-between no-print border-b border-slate-800">
           <div className="flex items-center gap-2">
@@ -51,7 +58,7 @@ export const TandaTerimaModal: React.FC<TandaTerimaModalProps> = ({ data, onClos
         </div>
 
         {/* Printable Formal Document Area (Formatted like the PDF) */}
-        <div className="p-6 sm:p-10 overflow-y-auto bg-white text-slate-900 print-page text-sm font-sans" id="print-area">
+        <div className="p-6 sm:p-10 overflow-y-auto bg-white text-slate-900 print-document-body text-sm font-sans" id="print-area">
           {/* KOP SURAT RESMI PENGADILAN AGAMA SEMARANG */}
           <div className="border-b-4 border-double border-slate-900 pb-4 mb-6">
             <div className="flex items-center gap-5 justify-between">

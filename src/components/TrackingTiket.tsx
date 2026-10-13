@@ -15,10 +15,42 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [selectedItem, setSelectedItem] = useState<PermohonanInformasi | null>(
-    permohonanList.find((p) => p.nomorRegistrasi === initialSearchQuery) || permohonanList[0] || null
+    initialSearchQuery ? permohonanList.find((p) => p.nomorRegistrasi.toLowerCase() === initialSearchQuery.trim().toLowerCase()) || null : null
   );
   const [modalData, setModalData] = useState<PermohonanInformasi | null>(null);
   const [isSearching, setIsSearching] = useState(false);
+  const [searchMessage, setSearchMessage] = useState<string>('');
+
+  React.useEffect(() => {
+    if (initialSearchQuery) {
+      setSearchQuery(initialSearchQuery);
+      const clean = initialSearchQuery.trim().toLowerCase();
+      const local = permohonanList.find((p) => p.nomorRegistrasi.toLowerCase() === clean);
+      if (local) {
+        setSelectedItem(local);
+        setSearchMessage('');
+      } else {
+        setIsSearching(true);
+        trackPermohonan(initialSearchQuery.trim())
+          .then((results) => {
+            if (results && results.length > 0) {
+              setSelectedItem(results[0]);
+              setSearchMessage('');
+            } else {
+              setSelectedItem(null);
+              setSearchMessage('Nomor registrasi tidak ditemukan dalam database sistem.');
+            }
+          })
+          .catch(() => {
+            setSelectedItem(null);
+            setSearchMessage('Server tracking sedang sibuk atau data tidak ditemukan.');
+          })
+          .finally(() => {
+            setIsSearching(false);
+          });
+      }
+    }
+  }, [initialSearchQuery, permohonanList]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +58,7 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
     if (!query) return;
 
     setIsSearching(true);
+    setSearchMessage('');
     try {
       const remoteResults = await trackPermohonan(searchQuery.trim());
       const found = remoteResults[0] || permohonanList.find(
@@ -37,13 +70,20 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
       );
       if (found) {
         setSelectedItem(found);
+        setSearchMessage('');
       } else {
-        alert('Nomor registrasi atau NIK tidak ditemukan dalam sistem database PPID.');
+        setSelectedItem(null);
+        setSearchMessage('Nomor registrasi atau NIK tidak ditemukan dalam sistem database PPID.');
       }
     } catch {
       const found = permohonanList.find((p) => p.nomorRegistrasi.toLowerCase().includes(query));
-      if (found) setSelectedItem(found);
-      else alert('Server tracking belum tersedia atau data tidak ditemukan.');
+      if (found) {
+        setSelectedItem(found);
+        setSearchMessage('');
+      } else {
+        setSelectedItem(null);
+        setSearchMessage('Tidak ditemukan data permohonan atau server sedang offline.');
+      }
     } finally {
       setIsSearching(false);
     }
@@ -101,26 +141,12 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
             </button>
           </form>
 
-          {/* Quick Select Buttons from Recent Requests */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-            <span className="font-medium">Sampel Tiket Siap Diuji:</span>
-            {permohonanList.slice(0, 3).map((item) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setSearchQuery(item.nomorRegistrasi);
-                  setSelectedItem(item);
-                }}
-                className={`font-mono px-2 py-0.5 rounded border transition-colors ${
-                  selectedItem?.id === item.id
-                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300 font-bold'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                {item.nomorRegistrasi.split('/').pop()} ({item.namaLengkap.split(' ')[0]})
-              </button>
-            ))}
-          </div>
+          {searchMessage && (
+            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center justify-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+              <span>{searchMessage}</span>
+            </div>
+          )}
         </div>
       </div>
 

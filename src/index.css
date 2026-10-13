@@ -135,26 +135,118 @@ html.dark textarea::placeholder {
 
 /* Print Styles for Official PPID PA Semarang Receipt & Form */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm;
+  }
+
+  html,
   body {
     background: #ffffff !important;
     color: #000000 !important;
-    font-size: 11pt !important;
-  }
-  
-  header, footer, nav, .no-print, #particle-canvas, .floating-action-button {
-    display: none !important;
-  }
-  
-  .print-only {
-    display: block !important;
-  }
-  
-  .print-page {
+    font-size: 10.5pt !important;
+    line-height: 1.45 !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: auto !important;
     width: 100% !important;
     margin: 0 !important;
-    padding: 1cm !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Sembunyikan elemen latar belakang utama saat modal tanda terima dicetak */
+  body.has-print-modal > #root > div > *:not(:has(.print-modal-overlay)) {
+    display: none !important;
+  }
+
+  /* Elemen yang tidak boleh dicetak */
+  header,
+  footer,
+  nav,
+  aside,
+  .no-print,
+  #particle-canvas,
+  .floating-action-button,
+  [aria-hidden="true"].floating-action-button {
+    display: none !important;
+  }
+
+  /* Netralkan overlay modal agar mengalir seperti dokumen cetak biasa */
+  .print-modal-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: auto !important;
     box-shadow: none !important;
     border: none !important;
-    page-break-after: always;
+    z-index: auto !important;
+  }
+
+  .print-modal-card {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #print-area,
+  .print-document-body,
+  .print-page {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Hilangkan scrollbar sepenuhnya saat mencetak */
+  ::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  tr, td, th {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Pemisah halaman rapi */
+  .page-break {
+    page-break-before: always !important;
+    break-before: page !important;
+    margin-top: 1.5cm !important;
+    padding-top: 0.8cm !important;
   }
 }

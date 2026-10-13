@@ -42,39 +42,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="lg:grid lg:grid-cols-12 lg:gap-10 lg:items-center">
           {/* Left Column: Text & Search Bar */}
           <div className="lg:col-span-8">
-            {/* Penanda institusi: bersahaja, santun, dan tidak mencolok */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-normal text-slate-300/80 mb-3 tracking-normal">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80 shrink-0" />
-              <span>Pengadilan Agama Semarang</span>
-              <span aria-hidden="true" className="text-slate-500">·</span>
-              <span className="text-slate-400">Mahkamah Agung RI</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.18] text-balance">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.2] text-balance">
               {t.hero.heroTitle}
             </h1>
-            <div className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
-              <span>Memberikan akses informasi peradilan yang transparan, mudah, dan akuntabel bagi masyarakat Kota Semarang. Berlandaskan amanat yuridis </span>
-              <LegalCitationHover id="uu-14-2008" customLabel="Undang-Undang KIP" />
-              <span> serta </span>
-              <LegalCitationHover id="sk-kma-2-144" customLabel="SK Ketua Mahkamah Agung RI" />
-              <span>.</span>
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-300/80">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-                <span>Nomor SK resmi dirancang tersembunyi · <em>Sorot atau ketuk teks bertanda [SK]</em> untuk menampilkan rincian resmi.</span>
-              </div>
-            </div>
+            <p className="mt-4 text-base sm:text-lg text-slate-200/90 leading-relaxed font-normal max-w-2xl">
+              Memberikan akses informasi peradilan yang transparan, cepat, dan akuntabel bagi masyarakat Kota Semarang berlandaskan amanat yuridis{' '}
+              <LegalCitationHover id="uu-14-2008" customLabel="UU KIP" />{' '}
+              dan{' '}
+              <LegalCitationHover id="sk-kma-2-144" customLabel="SK KMA 2-144/2022" />.
+            </p>
 
             {/* Advanced Search Bar Component */}
-            <HeroSearchBar
-              onSelectItem={onSelectItem}
-              onOpenFullModal={onOpenSearchModal}
-              placeholder={t.hero.searchPlaceholder}
-              searchButtonText={t.navbar.searchBtn}
-            />
+            <div className="mt-8">
+              <HeroSearchBar
+                onSelectItem={onSelectItem}
+                onOpenFullModal={onOpenSearchModal}
+                placeholder={t.hero.searchPlaceholder}
+                searchButtonText={t.navbar.searchBtn}
+              />
+            </div>
 
             {/* Direct CTA Buttons */}
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 onClick={onGoToPermohonan}
                 className="flex items-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg shadow-lg hover:shadow-emerald-900/40 transition-all text-sm group"
