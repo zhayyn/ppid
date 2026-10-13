@@ -1,25 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PASmgLogo } from './PASmgLogo';
 
 export const CourtEmblem: React.FC<{
   size?: number;
   className?: string;
-  withLabel?: boolean;
   animated?: boolean;
-}> = ({ size = 48, className = '', withLabel = false, animated = false }) => {
+}> = ({ size = 48, className = '', animated = false }) => {
+  const [imgError, setImgError] = useState(false);
+
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <PASmgLogo size={size} animated={animated} />
-      {withLabel && (
-        <div className="flex flex-col text-left">
-          <span className="text-xs uppercase tracking-wider font-semibold text-emerald-800 dark:text-emerald-400">
-            Pengadilan Agama Semarang Kelas 1-A
-          </span>
-          <span className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-            PPID — Pejabat Pengelola Informasi dan Dokumentasi
-          </span>
-        </div>
+      {!imgError ? (
+        <img
+          src="/assets/logo-pa-semarang.png"
+          alt="Pengadilan Agama Semarang"
+          width={size}
+          height={Math.round(size * 1.15)}
+          style={{ width: `${size}px`, height: 'auto', maxHeight: `${Math.round(size * 1.2)}px` }}
+          className={`shrink-0 object-contain drop-shadow-md transition-transform hover:scale-105 duration-300 ${
+            animated ? 'animate-pulse' : ''
+          }`}
+          onError={() => setImgError(true)}
+        />
+      ) : (
+        <PASmgLogo size={size} animated={animated} />
       )}
     </div>
   );
 };
+

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, MessageCircle, Clock, Moon, Sun, Database, Globe } from 'lucide-react';
+import { Phone, MessageCircle, Clock, Moon, Sun, Globe } from 'lucide-react';
 import { Language, Translations } from '../utils/translations';
 
 interface AccessibilityProps {
@@ -7,7 +7,6 @@ interface AccessibilityProps {
   setFontSize: (size: 'normal' | 'lg' | 'xl') => void;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
-  onOpenDatabaseGuide: () => void;
   language: Language;
   setLanguage: (lang: Language) => void;
   t: Translations;
@@ -18,7 +17,6 @@ export const TopBarAccessibility: React.FC<AccessibilityProps> = ({
   setFontSize,
   isDarkMode,
   setIsDarkMode,
-  onOpenDatabaseGuide,
   language,
   setLanguage,
   t,
@@ -97,17 +95,6 @@ export const TopBarAccessibility: React.FC<AccessibilityProps> = ({
               EN
             </button>
           </div>
-
-          {/* Quick Database & Hosting Indicator */}
-          <button
-            onClick={onOpenDatabaseGuide}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition-colors text-[11px] font-semibold"
-            title="Kelola Database & Integrasi Rumahweb"
-          >
-            <Database className="w-3 h-3 text-emerald-400" />
-            <span className="hidden md:inline">{t.topbar.databaseBtn}</span>
-            <span className="md:hidden">DB</span>
-          </button>
 
           {/* Font Resizing */}
           <div className="flex items-center gap-1 bg-slate-800/80 rounded px-1.5 py-0.5 border border-slate-700">

@@ -84,10 +84,50 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFileIdentity(e.target.files[0]);
-      setFileIdentityName(e.target.files[0].name);
+      const file = e.target.files[0];
+
+      // 1. Whitelist ekstensi yang diizinkan
+      const allowedExts = ['.pdf', '.jpg', '.jpeg', '.png'];
+      const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+      if (!allowedExts.includes(ext)) {
+        setErrorMessage('Keamanan Dokumen: Hanya file PDF, JPG, atau PNG yang diperbolehkan.');
+        e.target.value = '';
+        return;
+      }
+
+      // 2. Batasi ukuran file maksimal 5 MB (konsisten dengan keterangan di UI)
+      const MAX_SIZE_MB = 5;
+      if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+        setErrorMessage(`Ukuran file melebihi batas maksimal ${MAX_SIZE_MB} MB.`);
+        e.target.value = '';
+        return;
+      }
+
+      // 3. Validasi magic bytes (file signature) untuk mencegah ekstensi palsu
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const arr = new Uint8Array(evt.target?.result as ArrayBuffer).subarray(0, 8);
+        const header = Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
+
+        const isPDF   = header.startsWith('25504446');        // %PDF
+        const isJPEG  = header.startsWith('ffd8ff');          // JPEG SOI
+        const isPNG   = header.startsWith('89504e47');        // PNG magic
+        const isValidMime = isPDF || isJPEG || isPNG;
+
+        if (!isValidMime) {
+          setErrorMessage('Keamanan: Format file tidak valid. Pastikan file adalah PDF, JPG, atau PNG asli.');
+          e.target.value = '';
+          return;
+        }
+
+        setErrorMessage('');
+        setFileIdentity(file);
+        setFileIdentityName(file.name);
+      };
+      reader.readAsArrayBuffer(file.slice(0, 8));
     }
   };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
