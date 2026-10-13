@@ -240,7 +240,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="mt-1 text-xl sm:text-2xl font-bold text-amber-400 font-mono">
               {t.hero.integrityStatus}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Komitmen Integritas Pengadilan</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Standar Keterbukaan UU KIP & KMA</p>
           </div>
         </div>
       </div>

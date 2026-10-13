@@ -1,26 +1,28 @@
 import React from 'react';
 import { CourtEmblem } from './CourtEmblem';
-import { InstitutionalMarks } from './InstitutionalMarks';
 
 export const CourtSealHeroShowcase: React.FC = () => {
   return (
     <div className="relative flex flex-col items-center justify-center p-6 text-center select-none group">
       {/* Radiant Glowing Background Halo */}
-      <div className="absolute w-72 h-72 rounded-full bg-gradient-to-tr from-emerald-500/25 via-amber-400/30 to-yellow-500/25 blur-3xl pointer-events-none animate-pulse" />
+      <div className="absolute w-72 h-72 rounded-full bg-gradient-to-tr from-emerald-500/20 via-amber-400/25 to-yellow-500/20 blur-3xl pointer-events-none animate-pulse" />
 
       {/* Official Animated PA Semarang Emblem */}
-      <div className="relative z-10 drop-shadow-2xl mb-6">
-        <CourtEmblem size={110} animated />
+      <div className="relative z-10 drop-shadow-2xl transition-transform duration-300 group-hover:scale-105">
+        <CourtEmblem size={125} animated />
       </div>
 
-      {/* Official Verification Badges beneath Seal */}
-      <div className="relative z-10">
-        <InstitutionalMarks />
-      </div>
-
-      {/* Official Verification Badges text */}
-      <div className="mt-4 relative z-10 text-center text-xs text-slate-300 font-medium">
-        Zona Integritas (WBK/WBBM) · Akreditasi A (Excellent)
+      {/* Official Identity Text focused on PPID */}
+      <div className="mt-4 relative z-10 text-center">
+        <span className="block text-xs font-extrabold uppercase tracking-widest text-amber-300/90">
+          Dharmmayukti
+        </span>
+        <span className="block text-sm font-bold text-slate-100 mt-0.5">
+          Pengadilan Agama Semarang
+        </span>
+        <span className="inline-block mt-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 shadow-inner">
+          Portal Keterbukaan Informasi Publik (PPID)
+        </span>
       </div>
     </div>
   );

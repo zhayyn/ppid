@@ -11,6 +11,26 @@ export const FooterSection: React.FC<FooterProps> = ({ onNavClick }) => {
   return (
     <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 text-xs no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        {/* Banner Penanda Integritas & Penghargaan Resmi di Bagian Bawah */}
+        <div className="py-6 px-6 mb-12 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/95 to-emerald-950/40 border border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="flex items-center gap-4 text-center lg:text-left">
+            <div className="w-12 h-12 rounded-xl bg-emerald-950 border border-emerald-700/60 flex items-center justify-center text-emerald-400 shrink-0 mx-auto lg:mx-0 shadow-md">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-white tracking-wide">
+                Penghargaan & Integritas Pengadilan Agama Semarang
+              </h4>
+              <p className="text-xs text-slate-400 mt-1 max-w-xl leading-relaxed">
+                Penganugerahan predikat <strong>Wilayah Bebas dari Korupsi (WBK 2019)</strong> oleh KemenPAN-RB serta peraih penghargaan <strong>TOP Digital Awards (2024 & 2025)</strong> atas transformasi pelayanan informasi berbasis teknologi.
+              </p>
+            </div>
+          </div>
+          <div className="shrink-0 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+            <InstitutionalMarks showLabels />
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-slate-800/80">
           {/* Col 1: Identity */}
           <div className="md:col-span-2 space-y-4">
@@ -25,8 +45,6 @@ export const FooterSection: React.FC<FooterProps> = ({ onNavClick }) => {
                 </p>
               </div>
             </div>
-
-            <InstitutionalMarks compact />
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-lg">
               Portal resmi pelayanan keterbukaan informasi publik Pengadilan Agama Semarang. Berkomitmen mewujudkan peradilan yang transparan, modern, akuntabel, dan bebas dari korupsi serta gratifikasi.

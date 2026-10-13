@@ -76,7 +76,7 @@ export const TandaTerimaModal: React.FC<TandaTerimaModalProps> = ({ data, onClos
               <div className="hidden sm:flex flex-col items-center justify-center p-2 border border-slate-300 rounded text-center w-24">
                 <span className="text-[9px] uppercase font-bold text-slate-500">KODE PPID</span>
                 <span className="text-xs font-mono font-bold text-emerald-800">PASMG-1A</span>
-                <span className="text-[8px] text-slate-400">Terakreditasi A</span>
+                <span className="text-[8px] text-slate-400">Kelas 1-A</span>
               </div>
             </div>
           </div>
