@@ -8,7 +8,7 @@ FROM node:22-bookworm-slim AS node
 
 WORKDIR /build
 COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund || npm install --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 COPY src ./src
 COPY public ./public
 COPY index.html vite.config.ts tsconfig.json metadata.json ./
