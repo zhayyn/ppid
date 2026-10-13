@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'lawangsewu' => [
+        'url' => env('LAWANGSEWU_SSO_URL', 'https://lawangsewu.pa-semarang.go.id'),
+        'client_id' => env('LAWANGSEWU_CLIENT_ID'),
+        'client_secret' => env('LAWANGSEWU_CLIENT_SECRET'),
+        'redirect' => env('LAWANGSEWU_REDIRECT_URI', env('APP_URL', 'https://ppid.pa-semarang.go.id') . '/api/auth/sso/callback'),
+    ],
+
 ];

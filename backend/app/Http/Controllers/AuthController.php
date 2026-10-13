@@ -13,7 +13,7 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:12'],
+            'password' => ['required', 'string', 'min:8'],
         ]);
 
         $user = User::where('email', $credentials['email'])->where('is_active', true)->first();
