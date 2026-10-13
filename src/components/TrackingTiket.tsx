@@ -89,7 +89,7 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Ketik Nomor Registrasi / NIK / Email..."
-                className="w-full pl-11 pr-4 py-3 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
+                className="w-full pl-11 pr-4 py-3 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
               />
             </div>
             <button

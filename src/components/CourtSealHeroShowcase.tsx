@@ -15,7 +15,7 @@ export const CourtSealHeroShowcase: React.FC = () => {
       {/* Official Identity Text focused on PPID */}
       <div className="mt-4 relative z-10 text-center">
         <span className="block text-xs font-extrabold uppercase tracking-widest text-amber-300/90">
-          Dharmmayukti
+          Semakin Hebat !
         </span>
         <span className="block text-sm font-bold text-slate-100 mt-0.5">
           Pengadilan Agama Semarang

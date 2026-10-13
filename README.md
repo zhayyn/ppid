@@ -205,7 +205,7 @@ docker compose exec app php artisan ppid:create-admin
 Login admin tersedia di:
 
 ```text
-https://ppid.pa-semarang.go.id/admin
+https://ppid.pa-semarang.go.id/a3n
 ```
 
 ## Upload security

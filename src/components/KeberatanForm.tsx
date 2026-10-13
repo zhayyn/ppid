@@ -140,7 +140,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
             value={nomorRegistrasiAsal}
             onChange={(e) => setNomorRegistrasiAsal(e.target.value)}
             placeholder="Contoh: REG-PPID/PASMG/2026/03/4192"
-            className="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent font-medium"
+            className="w-full px-3.5 py-2.5 text-sm font-mono bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent font-medium"
           />
           <span className="text-[11px] text-slate-500 mt-1 block">
             Nomor pendaftaran yang tertera pada Tanda Terima formulir permohonan informasi sebelumnya.
@@ -159,7 +159,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
               value={namaPemohon}
               onChange={(e) => setNamaPemohon(e.target.value)}
               placeholder="Sesuai nama yang mengajukan permohonan"
-              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent"
+              className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent font-medium"
             />
           </div>
 
@@ -174,7 +174,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
               value={nik}
               onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))}
               placeholder="16 digit NIK"
-              className="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent"
+              className="w-full px-3.5 py-2.5 text-sm font-mono bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent font-medium"
             />
           </div>
 
@@ -188,7 +188,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
               value={nomorTelepon}
               onChange={(e) => setNomorTelepon(e.target.value)}
               placeholder="08xxxxxxxxxx"
-              className="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent"
+              className="w-full px-3.5 py-2.5 text-sm font-mono bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent font-medium"
             />
           </div>
 
@@ -202,7 +202,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="email@domain.com"
-              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent"
+              className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent font-medium"
             />
           </div>
         </div>
@@ -246,7 +246,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
             value={penjelasanKeberatan}
             onChange={(e) => setPenjelasanKeberatan(e.target.value)}
             placeholder="Jelaskan alasan mengapa Anda tidak puas dengan tanggapan PPID atau kronologi keterlambatan respon..."
-            className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent leading-relaxed"
+            className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-rose-600 focus:border-transparent font-medium leading-relaxed"
           />
         </div>
 

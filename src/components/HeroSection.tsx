@@ -42,13 +42,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="lg:grid lg:grid-cols-12 lg:gap-10 lg:items-center">
           {/* Left Column: Text & Search Bar */}
           <div className="lg:col-span-8">
-            {/* Institutional Super-title / Breadcrumb trust indicator */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-emerald-300/90 mb-4 tracking-wide uppercase">
-              <span>{t.hero.supremeCourt}</span>
-              <span aria-hidden="true">·</span>
-              <span>{t.hero.highCourt}</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-amber-400">{t.hero.paCourt}</span>
+            {/* Penanda institusi: bersahaja, santun, dan tidak mencolok */}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-normal text-slate-300/80 mb-3 tracking-normal">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80 shrink-0" />
+              <span>Pengadilan Agama Semarang</span>
+              <span aria-hidden="true" className="text-slate-500">·</span>
+              <span className="text-slate-400">Mahkamah Agung RI</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.18] text-balance">
@@ -100,7 +99,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Official Animated Seal (Dharmmayukti with rotating rays) */}
+          {/* Right Column: Official Animated Seal (Semakin Hebat ! with rotating rays) */}
           <div className="hidden lg:flex lg:col-span-4 justify-center items-center">
             <CourtSealHeroShowcase />
           </div>

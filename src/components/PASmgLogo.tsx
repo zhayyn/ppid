@@ -210,7 +210,7 @@ export const PASmgLogo: React.FC<PASmgLogoProps> = ({
             />
           </g>
 
-          {/* 7. DHARMMAYUKTI RIBBON (BANNER HIJAU & EMAS) */}
+          {/* 7. SEMAKIN HEBAT RIBBON (BANNER HIJAU & EMAS) */}
           <g transform="translate(100, 168)">
             {/* Green folded ribbon */}
             <path
@@ -223,13 +223,13 @@ export const PASmgLogo: React.FC<PASmgLogoProps> = ({
             <text
               y="-4"
               textAnchor="middle"
-              fontSize="7.5"
+              fontSize="7"
               fontWeight="900"
               fontFamily="Arial, sans-serif"
               fill="#fef08a"
-              letterSpacing="1.2"
+              letterSpacing="1.0"
             >
-              DHARMMAYUKTI
+              SEMAKIN HEBAT
             </text>
           </g>
 

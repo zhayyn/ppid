@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PermohonanInformasi, KategoriPemohon, CaraMemperoleh, CaraMendapatkanSalinan } from '../types/ppid';
-import { FileText, Send, Upload, Sparkles, CheckSquare, Info, ShieldAlert } from 'lucide-react';
+import { FileText, Send, Upload, CheckSquare, Info, ShieldAlert } from 'lucide-react';
 import { TandaTerimaModal } from './TandaTerimaModal';
 import { LegalCitationHover } from './LegalCitationHover';
 import { createPermohonan, uploadIdentity, translateErrorMessage } from '../utils/ppidApi';
@@ -33,56 +33,6 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
   const [submittedData, setSubmittedData] = useState<PermohonanInformasi | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-
-  // Sample presets for quick testing
-  const handleApplyPreset = (type: 'skripsi' | 'keuangan' | 'statistik') => {
-    if (type === 'skripsi') {
-      setKategoriPemohon('Media / Peneliti');
-      setNamaLengkap('Ahmad Fauzan, S.H.');
-      setNik('3374011508980004');
-      setNomorTelepon('081234567890');
-      setEmail('ahmad.fauzan@student.undip.ac.id');
-      setAlamat('Jl. Prof. Sudarto, Tembalang, Kota Semarang');
-      setPekerjaan('Mahasiswa Pascasarjana Ilmu Hukum');
-      setKlasifikasiInformasi('Informasi Setiap Saat');
-      setRincianInformasi('Salinan data statistik tingkat keberhasilan mediasi dalam sengketa perceraian di Pengadilan Agama Semarang periode tahun 2023–2025 serta faktor-faktor penghambat keberhasilan mediasi.');
-      setTujuanPenggunaan('Penyusunan Tesis Magister Ilmu Hukum dengan fokus efektivitas mediasi di lingkungan Peradilan Agama.');
-      setCaraMemperoleh('Mendapatkan Salinan Informasi (Hardcopy / Softcopy)');
-      setCaraMendapatkanSalinan('Email (Digital PDF)');
-      setSetujuKetentuan(true);
-      setFileIdentityName('KTP_Ahmad_Fauzan_KTM.pdf');
-    } else if (type === 'keuangan') {
-      setKategoriPemohon('Perorangan');
-      setNamaLengkap('Budi Santoso');
-      setNik('3374022204850002');
-      setNomorTelepon('082198765432');
-      setEmail('budi.santoso.smg@gmail.com');
-      setAlamat('Jl. Menoreh Raya No. 12, Sampangan, Kota Semarang');
-      setPekerjaan('Wiraswasta / Pegiat Transparansi');
-      setKlasifikasiInformasi('Informasi Berkala');
-      setRincianInformasi('Salinan Dokumen DIPA 01 dan DIPA 04 Pengadilan Agama Semarang Tahun Anggaran 2025 serta Laporan Akuntabilitas Kinerja Instansi Pemerintah (LAKIP) Tahun 2024.');
-      setTujuanPenggunaan('Pemenuhan hak atas transparansi anggaran publik dan studi kepatuhan pengelolaan keuangan instansi peradilan.');
-      setCaraMemperoleh('Mendapatkan Salinan Informasi (Hardcopy / Softcopy)');
-      setCaraMendapatkanSalinan('Email (Digital PDF)');
-      setSetujuKetentuan(true);
-      setFileIdentityName('KTP_Budi_Santoso.jpg');
-    } else {
-      setKategoriPemohon('Kuasa Hukum');
-      setNamaLengkap('Nur Aisyah, S.H., M.H.');
-      setNik('3374031907870005');
-      setNomorTelepon('085712349988');
-      setEmail('aisyah.advokat@lawfirm-semarang.com');
-      setAlamat('Jl. Pemuda No. 45, Sekayu, Kota Semarang');
-      setPekerjaan('Advokat / Konsultan Hukum');
-      setKlasifikasiInformasi('Informasi Setiap Saat');
-      setRincianInformasi('Salinan Standar Operasional Prosedur (SOP) Layanan Eksekusi Putusan Sengketa Ekonomi Syariah serta radius biaya pemanggilan/panjar perkara di wilayah hukum PA Semarang.');
-      setTujuanPenggunaan('Kepentingan penanganan perkara klien dan kepastian hukum administrasi peradilan.');
-      setCaraMemperoleh('Mendapatkan Salinan Informasi (Hardcopy / Softcopy)');
-      setCaraMendapatkanSalinan('Mengambil Langsung di Meja PTSP');
-      setSetujuKetentuan(true);
-      setFileIdentityName('KTP_dan_Kartu_Advokat.pdf');
-    }
-  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -254,35 +204,6 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
               Pengadilan Agama Semarang Kelas 1-A · Layanan Cepat, Transparan, dan Tanpa Pungutan Liar
             </p>
           </div>
-
-          {/* Preset Buttons for Quick Demo */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-slate-50 p-2 rounded-lg border border-slate-200">
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 px-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Isi Cepat:</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleApplyPreset('skripsi')}
-              className="px-2.5 py-1 text-xs bg-white hover:bg-slate-100 text-slate-700 rounded border border-slate-300 font-medium transition-colors"
-            >
-              Riset Tesis
-            </button>
-            <button
-              type="button"
-              onClick={() => handleApplyPreset('keuangan')}
-              className="px-2.5 py-1 text-xs bg-white hover:bg-slate-100 text-slate-700 rounded border border-slate-300 font-medium transition-colors"
-            >
-              DIPA / Keuangan
-            </button>
-            <button
-              type="button"
-              onClick={() => handleApplyPreset('statistik')}
-              className="px-2.5 py-1 text-xs bg-white hover:bg-slate-100 text-slate-700 rounded border border-slate-300 font-medium transition-colors"
-            >
-              SOP / Advokat
-            </button>
-          </div>
         </div>
 
         {/* Notice Pelayanan */}
@@ -345,7 +266,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 value={namaLengkap}
                 onChange={(e) => setNamaLengkap(e.target.value)}
                 placeholder="Contoh: Muhammad Ihsan"
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
               />
             </div>
 
@@ -361,7 +282,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 value={nik}
                 onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))}
                 placeholder="Contoh: 3374012345670001"
-                className="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                className="w-full px-3.5 py-2.5 text-sm font-mono bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
               />
             </div>
 
@@ -376,7 +297,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 value={nomorTelepon}
                 onChange={(e) => setNomorTelepon(e.target.value)}
                 placeholder="Contoh: 081234567890"
-                className="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                className="w-full px-3.5 py-2.5 text-sm font-mono bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
               />
               <span className="text-[10px] text-slate-500 mt-1 block">
                 Notifikasi status akan diteruskan ke nomor ini via WhatsApp Sinofita.
@@ -394,7 +315,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Contoh: pemohon@gmail.com"
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
               />
             </div>
 
@@ -408,7 +329,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 value={pekerjaan}
                 onChange={(e) => setPekerjaan(e.target.value)}
                 placeholder="Contoh: Dosen / Peneliti Universitas Diponegoro / Advokat"
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
               />
             </div>
 
@@ -423,7 +344,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 value={alamat}
                 onChange={(e) => setAlamat(e.target.value)}
                 placeholder="Nama jalan, RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten, Kode Pos"
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
               />
             </div>
 
@@ -469,7 +390,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
               <select
                 value={klasifikasiInformasi}
                 onChange={(e) => setKlasifikasiInformasi(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium"
               >
                 <option value="Informasi Berkala">Informasi Berkala (DIPA, Renstra, LAKIP, Profil Pengadilan)</option>
                 <option value="Informasi Setiap Saat">Informasi Setiap Saat (SOP, Statistik Perkara, Regulasi MA)</option>
@@ -489,7 +410,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 value={rincianInformasi}
                 onChange={(e) => setRincianInformasi(e.target.value)}
                 placeholder="Jelaskan secara spesifik: judul dokumen, tahun anggaran, jenis perkara, atau topik informasi yang dimohonkan..."
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent leading-relaxed"
+                className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium leading-relaxed"
               />
             </div>
 
@@ -504,7 +425,7 @@ export const PermohonanForm: React.FC<PermohonanFormProps> = ({ onSuccessSubmit,
                 value={tujuanPenggunaan}
                 onChange={(e) => setTujuanPenggunaan(e.target.value)}
                 placeholder="Jelaskan untuk keperluan apa informasi ini akan digunakan (contoh: penelitian akademis, advokasi perkara, pengawasan publik)..."
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent leading-relaxed"
+                className="w-full px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-700 focus:border-transparent font-medium leading-relaxed"
               />
             </div>
           </div>

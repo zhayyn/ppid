@@ -107,7 +107,7 @@ export default function App() {
     setApiLanguage(language);
   }, [language]);
 
-  if (typeof window !== 'undefined' && window.location.pathname === '/admin') {
+  if (typeof window !== 'undefined' && window.location.pathname === '/a3n') {
     return <AdminPortal />;
   }
 

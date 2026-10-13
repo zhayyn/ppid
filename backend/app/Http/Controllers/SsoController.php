@@ -41,7 +41,7 @@ class SsoController extends Controller
         $code = $request->query('code');
         if (!$code) {
             $errorMsg = $request->query('error_description') ?: 'Otorisasi SSO Lawangsewu dibatalkan atau kode otorisasi tidak ditemukan.';
-            return redirect('/admin?sso_error=' . urlencode($errorMsg));
+            return redirect('/a3n?sso_error=' . urlencode($errorMsg));
         }
 
         $config = config('services.lawangsewu');
@@ -57,13 +57,13 @@ class SsoController extends Controller
             ]);
 
             if (!$response->successful()) {
-                return redirect('/admin?sso_error=' . urlencode('Gagal menukarkan token dengan Lawangsewu: ' . $response->body()));
+                return redirect('/a3n?sso_error=' . urlencode('Gagal menukarkan token dengan Lawangsewu: ' . $response->body()));
             }
 
             $tokenData = $response->json();
             $accessToken = $tokenData['access_token'] ?? null;
             if (!$accessToken) {
-                return redirect('/admin?sso_error=' . urlencode('Access token Lawangsewu tidak ditemukan.'));
+                return redirect('/a3n?sso_error=' . urlencode('Access token Lawangsewu tidak ditemukan.'));
             }
 
             // Fetch user profile from Lawangsewu
@@ -71,13 +71,13 @@ class SsoController extends Controller
                 ->get(rtrim($config['url'], '/') . '/api/user');
 
             if (!$userResponse->successful()) {
-                return redirect('/admin?sso_error=' . urlencode('Gagal mengambil data profil pengguna dari Lawangsewu.'));
+                return redirect('/a3n?sso_error=' . urlencode('Gagal mengambil data profil pengguna dari Lawangsewu.'));
             }
 
             $lawangsewuUser = $userResponse->json();
             $email = strtolower($lawangsewuUser['email'] ?? '');
             if (!$email) {
-                return redirect('/admin?sso_error=' . urlencode('Email pengguna tidak terdaftar di akun Lawangsewu.'));
+                return redirect('/a3n?sso_error=' . urlencode('Email pengguna tidak terdaftar di akun Lawangsewu.'));
             }
 
             // Map role: superadmin/admin in Lawangsewu becomes admin in PPID, others become petugas
@@ -96,16 +96,16 @@ class SsoController extends Controller
             );
 
             if (!$user->is_active) {
-                return redirect('/admin?sso_error=' . urlencode('Akun PPID Anda dinonaktifkan oleh administrator.'));
+                return redirect('/a3n?sso_error=' . urlencode('Akun PPID Anda dinonaktifkan oleh administrator.'));
             }
 
             // Generate personal access token
             $user->tokens()->delete();
             $sanctumToken = $user->createToken('ppid-sso', [$user->role])->plainTextToken;
 
-            return redirect('/admin?sso_token=' . urlencode($sanctumToken));
+            return redirect('/a3n?sso_token=' . urlencode($sanctumToken));
         } catch (\Throwable $e) {
-            return redirect('/admin?sso_error=' . urlencode('Terjadi kendala koneksi SSO: ' . $e->getMessage()));
+            return redirect('/a3n?sso_error=' . urlencode('Terjadi kendala koneksi SSO: ' . $e->getMessage()));
         }
     }
 }

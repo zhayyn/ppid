@@ -6,6 +6,7 @@ use App\Models\InformationRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class InformationRequestController extends Controller
 {
@@ -89,7 +90,23 @@ class InformationRequestController extends Controller
 
     public function index(): JsonResponse
     {
-        return response()->json(['data' => InformationRequest::latest()->limit(200)->get()]);
+        return response()->json(['data' => InformationRequest::with('document')->latest()->limit(200)->get()]);
+    }
+
+    public function downloadDocument(InformationRequest $informationRequest)
+    {
+        abort_unless($informationRequest->document_id, 404, 'Dokumen identitas tidak dilampirkan pada permohonan ini.');
+        $document = $informationRequest->document;
+        abort_unless($document, 404, 'Data dokumen tidak ditemukan.');
+
+        $storage = Storage::disk('local');
+        abort_unless($storage->exists($document->path), 404, 'File fisik dokumen tidak ditemukan di server.');
+
+        return $storage->response(
+            $document->path,
+            $document->original_name,
+            ['Content-Type' => $document->mime_type]
+        );
     }
 
     public function update(Request $request, InformationRequest $informationRequest): JsonResponse

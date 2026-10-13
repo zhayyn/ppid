@@ -14,12 +14,17 @@ import {
   AlertCircle,
   Key,
   FileText,
+  FileCheck,
+  FileX,
+  Phone,
+  MapPin,
   CheckCircle2,
   ExternalLink,
   Shield,
   User,
   Lock,
   Mail,
+  Eye,
 } from 'lucide-react';
 
 type AdminRequest = {
@@ -28,10 +33,27 @@ type AdminRequest = {
   submitted_at: string;
   estimated_completed_at: string;
   status: string;
+  applicant_category?: string;
   full_name: string;
+  national_id?: string;
+  phone?: string;
   email: string;
+  address?: string;
+  occupation?: string;
+  information_classification?: string;
   information_detail: string;
+  purpose?: string;
+  access_method?: string;
+  delivery_method?: string;
   staff_note: string | null;
+  document_id?: number | null;
+  document?: {
+    id: number;
+    token: string;
+    original_name: string;
+    mime_type: string;
+    size: number;
+  } | null;
 };
 
 type AdminObjection = {
@@ -165,15 +187,15 @@ export const AdminPortal: React.FC = () => {
 
       // Fetch requests and objections
       const [requestResult, objectionResult] = await Promise.all([
-        apiRequest(`${apiBase}/admin/requests`),
-        apiRequest(`${apiBase}/admin/objections`),
+        apiRequest(`${apiBase}/a3n/requests`),
+        apiRequest(`${apiBase}/a3n/objections`),
       ]);
       setRequests(requestResult.data || []);
       setObjections(objectionResult.data || []);
 
       // If user is admin, fetch user management list
       if (me.role === 'admin') {
-        const userResult = await apiRequest(`${apiBase}/admin/users`);
+        const userResult = await apiRequest(`${apiBase}/a3n/users`);
         setUsers(userResult.data || []);
       }
     } catch (loadError) {
@@ -251,11 +273,38 @@ export const AdminPortal: React.FC = () => {
     setActiveTab('requests');
   };
 
+  const [downloadingDocId, setDownloadingDocId] = useState<number | null>(null);
+
+  const handleViewDocument = async (request: AdminRequest) => {
+    if (!request.document_id) return;
+    setDownloadingDocId(request.id);
+    setError('');
+    try {
+      const res = await fetch(`${apiBase}/a3n/requests/${request.id}/document`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: '*/*',
+        },
+      });
+      if (!res.ok) {
+        throw new Error('Gagal mengunduh atau membuka berkas identitas pemohon.');
+      }
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Gagal membuka berkas dokumen.';
+      setError(msg);
+    } finally {
+      setDownloadingDocId(null);
+    }
+  };
+
   const updateRequest = async (request: AdminRequest) => {
     setLoading(true);
     setError('');
     try {
-      await apiRequest(`${apiBase}/admin/requests/${request.id}`, {
+      await apiRequest(`${apiBase}/a3n/requests/${request.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
           id: request.id,
@@ -275,7 +324,7 @@ export const AdminPortal: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      await apiRequest(`${apiBase}/admin/objections/${objection.id}`, {
+      await apiRequest(`${apiBase}/a3n/objections/${objection.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
           id: objection.id,
@@ -297,7 +346,7 @@ export const AdminPortal: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      await apiRequest(`${apiBase}/admin/users`, {
+      await apiRequest(`${apiBase}/a3n/users`, {
         method: 'POST',
         body: JSON.stringify({
           name: addName,
@@ -345,7 +394,7 @@ export const AdminPortal: React.FC = () => {
       if (editPassword.trim()) {
         payload.password = editPassword.trim();
       }
-      await apiRequest(`${apiBase}/admin/users/${editingUser.id}`, {
+      await apiRequest(`${apiBase}/a3n/users/${editingUser.id}`, {
         method: 'PATCH',
         body: JSON.stringify(payload),
       });
@@ -363,7 +412,7 @@ export const AdminPortal: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      await apiRequest(`${apiBase}/admin/users/${deletingUser.id}`, {
+      await apiRequest(`${apiBase}/a3n/users/${deletingUser.id}`, {
         method: 'DELETE',
       });
       setSuccessMsg(`Pengguna ${deletingUser.name} berhasil dihapus.`);
@@ -653,14 +702,80 @@ export const AdminPortal: React.FC = () => {
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-sm font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                         {request.registration_number}
                       </span>
                       <span className="text-xs text-slate-400">· Diajukan {request.submitted_at}</span>
+                      {request.applicant_category && (
+                        <span className="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
+                          {request.applicant_category}
+                        </span>
+                      )}
                     </div>
                     <h3 className="text-lg font-bold text-slate-900 mt-2">{request.full_name}</h3>
-                    <p className="text-sm text-slate-500">{request.email}</p>
+                    
+                    {/* Data Kontak & Identitas Pemohon */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 mt-1">
+                      <span>{request.email}</span>
+                      {request.phone && (
+                        <>
+                          <span>·</span>
+                          <span className="flex items-center gap-1 text-slate-700 font-medium">
+                            <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                            {request.phone}
+                          </span>
+                        </>
+                      )}
+                      {request.national_id && (
+                        <>
+                          <span>·</span>
+                          <span className="font-mono bg-slate-100 text-slate-800 px-2 py-0.5 rounded border border-slate-200 font-semibold">
+                            NIK: {request.national_id}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {request.address && (
+                      <p className="text-xs text-slate-500 mt-1.5 flex items-start gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                        <span>{request.address}</span>
+                      </p>
+                    )}
+
+                    {/* Verifikasi Berkas Dokumen Identitas (KTP / Surat Kuasa) */}
+                    <div className="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                          Berkas Dokumen Identitas Pemohon (KTP / Akta):
+                        </p>
+                        {request.document ? (
+                          <p className="text-xs text-slate-600 mt-0.5">
+                            Nama File: <strong className="text-slate-800 font-semibold">{request.document.original_name}</strong> ({(request.document.size / 1024).toFixed(1)} KB) · <span className="text-emerald-700 font-medium">Lolos Scan ClamAV</span>
+                          </p>
+                        ) : (
+                          <p className="text-xs text-slate-400 italic mt-0.5 flex items-center gap-1">
+                            <FileX className="w-3.5 h-3.5 text-slate-400" />
+                            Pemohon tidak melampirkan berkas identitas digital.
+                          </p>
+                        )}
+                      </div>
+                      {request.document && (
+                        <button
+                          type="button"
+                          onClick={() => handleViewDocument(request)}
+                          disabled={downloadingDocId === request.id}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow-xs transition-colors disabled:bg-slate-400 cursor-pointer"
+                          title="Buka dan verifikasi keabsahan KTP/identitas pemohon di tab baru"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{downloadingDocId === request.id ? 'Memuat...' : 'Lihat Dokumen'}</span>
+                          <ExternalLink className="w-3 h-3 text-emerald-200 ml-0.5" />
+                        </button>
+                      )}
+                    </div>
+
                     <div className="mt-3 bg-slate-50 rounded-lg p-3 border border-slate-100">
                       <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Rincian Informasi yang Diminta:
@@ -668,6 +783,11 @@ export const AdminPortal: React.FC = () => {
                       <p className="text-sm text-slate-800 whitespace-pre-line">
                         {request.information_detail}
                       </p>
+                      {request.purpose && (
+                        <div className="mt-2 pt-2 border-t border-slate-200/70 text-xs text-slate-600">
+                          <span className="font-bold text-slate-700">Tujuan Penggunaan:</span> {request.purpose}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="w-full lg:w-80 space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
