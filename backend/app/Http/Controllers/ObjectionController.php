@@ -52,13 +52,54 @@ class ObjectionController extends Controller
 
     public function update(Request $request, Objection $objection): JsonResponse
     {
-        abort_unless(in_array($request->user()->role, ['admin', 'atasan_ppid'], true), 403);
-        $data = $request->validate([
+        $user = $request->user();
+        $isSuperAdmin = $this->isSuperAdmin($user);
+        abort_unless($isSuperAdmin || in_array($user->role, ['superadmin', 'admin', 'atasan_ppid'], true), 403);
+
+        $rules = [
             'status' => ['required', 'in:Diajukan ke Atasan PPID,Sedang Ditinjau Atasan PPID,Tanggapan Diterbitkan'],
             'supervisor_response' => ['nullable', 'string', 'max:10000'],
-        ]);
+        ];
+
+        if ($isSuperAdmin) {
+            $rules = array_merge($rules, [
+                'applicant_name' => ['sometimes', 'required', 'string', 'max:150'],
+                'national_id' => ['sometimes', 'required', 'digits:16'],
+                'phone' => ['sometimes', 'required', 'string', 'max:30'],
+                'email' => ['sometimes', 'required', 'email', 'max:150'],
+                'reason' => ['sometimes', 'required', 'string', 'max:255'],
+                'explanation' => ['sometimes', 'required', 'string', 'max:10000'],
+            ]);
+        }
+
+        $data = $request->validate($rules);
         $objection->update($data);
 
         return response()->json(['data' => $objection->fresh()]);
+    }
+
+    public function destroy(Request $request, Objection $objection): JsonResponse
+    {
+        abort_unless(
+            $this->isSuperAdmin($request->user()),
+            403,
+            'Akses ditolak. Hanya Superadmin yang dapat menghapus data keberatan informasi.'
+        );
+
+        $objection->delete();
+
+        return response()->json(['message' => 'Data keberatan informasi berhasil dihapus.']);
+    }
+
+    private function isSuperAdmin($user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        if ($user->role === 'superadmin') {
+            return true;
+        }
+        $superEmail = strtolower((string) config('services.lawangsewu.superadmin_email', 'dbprakom@gmail.com'));
+        return $superEmail !== '' && strtolower((string) $user->email) === $superEmail;
     }
 }

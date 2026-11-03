@@ -25,7 +25,11 @@ import {
   Lock,
   Mail,
   Eye,
+  Printer,
+  FileDown,
 } from 'lucide-react';
+import { FormulirCetakModal } from './FormulirCetakModal';
+import { downloadFormulirRtf } from '../utils/formulirRtfExport';
 
 type AdminRequest = {
   id: number;
@@ -71,7 +75,7 @@ type AppUser = {
   id: number;
   name: string;
   email: string;
-  role: 'admin' | 'atasan_ppid' | 'petugas';
+  role: 'superadmin' | 'admin' | 'atasan_ppid' | 'petugas';
   is_active: boolean;
   created_at: string;
 };
@@ -80,7 +84,8 @@ type CurrentAdmin = {
   id: number;
   name: string;
   email: string;
-  role: 'admin' | 'atasan_ppid' | 'petugas' | string;
+  role: 'superadmin' | 'admin' | 'atasan_ppid' | 'petugas' | string;
+  is_superadmin?: boolean;
 };
 
 type TabType = 'requests' | 'objections' | 'users';
@@ -145,17 +150,31 @@ export const AdminPortal: React.FC = () => {
   const [addName, setAddName] = useState('');
   const [addEmail, setAddEmail] = useState('');
   const [addPassword, setAddPassword] = useState('');
-  const [addRole, setAddRole] = useState<'admin' | 'atasan_ppid' | 'petugas'>('petugas');
+  const [addRole, setAddRole] = useState<'superadmin' | 'admin' | 'atasan_ppid' | 'petugas'>('petugas');
   const [addActive, setAddActive] = useState(true);
 
   const [editingUser, setEditingUser] = useState<AppUser | null>(null);
   const [editName, setEditName] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editPassword, setEditPassword] = useState('');
-  const [editRole, setEditRole] = useState<'admin' | 'atasan_ppid' | 'petugas'>('petugas');
+  const [editRole, setEditRole] = useState<'superadmin' | 'admin' | 'atasan_ppid' | 'petugas'>('petugas');
   const [editActive, setEditActive] = useState(true);
 
   const [deletingUser, setDeletingUser] = useState<AppUser | null>(null);
+  const [printingRequest, setPrintingRequest] = useState<AdminRequest | null>(null);
+  const [editingRequest, setEditingRequest] = useState<AdminRequest | null>(null);
+  const [deletingRequest, setDeletingRequest] = useState<AdminRequest | null>(null);
+  const [deletingObjection, setDeletingObjection] = useState<AdminObjection | null>(null);
+
+  const isSuperAdmin = Boolean(
+    currentAdmin &&
+      (currentAdmin.role === 'superadmin' ||
+        currentAdmin.is_superadmin ||
+        currentAdmin.email?.toLowerCase() === 'dbprakom@gmail.com')
+  );
+  const isAdminOrSuper = Boolean(
+    currentAdmin && (isSuperAdmin || currentAdmin.role === 'admin')
+  );
 
   // Check for SSO callback query params on mount
   useEffect(() => {
@@ -193,8 +212,8 @@ export const AdminPortal: React.FC = () => {
       setRequests(requestResult.data || []);
       setObjections(objectionResult.data || []);
 
-      // If user is admin, fetch user management list
-      if (me.role === 'admin') {
+      // If user is admin or superadmin, fetch user management list
+      if (me.role === 'admin' || me.role === 'superadmin' || me.is_superadmin || me.email?.toLowerCase() === 'dbprakom@gmail.com') {
         const userResult = await apiRequest(`${apiBase}/a3n/users`);
         setUsers(userResult.data || []);
       }
@@ -424,8 +443,82 @@ export const AdminPortal: React.FC = () => {
     }
   };
 
+  const handleSaveEditRequest = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingRequest) return;
+    setLoading(true);
+    setError('');
+    try {
+      await apiRequest(`${apiBase}/a3n/requests/${editingRequest.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: editingRequest.status,
+          staff_note: editingRequest.staff_note || '',
+          full_name: editingRequest.full_name,
+          national_id: editingRequest.national_id,
+          phone: editingRequest.phone,
+          email: editingRequest.email,
+          address: editingRequest.address,
+          occupation: editingRequest.occupation,
+          applicant_category: editingRequest.applicant_category,
+          information_classification: editingRequest.information_classification,
+          information_detail: editingRequest.information_detail,
+          purpose: editingRequest.purpose,
+          access_method: editingRequest.access_method,
+          delivery_method: editingRequest.delivery_method,
+        }),
+      });
+      setSuccessMsg(`Permohonan ${editingRequest.registration_number} berhasil diperbarui.`);
+      setEditingRequest(null);
+      await loadPortalData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memperbarui permohonan.');
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteRequest = async () => {
+    if (!deletingRequest) return;
+    setLoading(true);
+    setError('');
+    try {
+      await apiRequest(`${apiBase}/a3n/requests/${deletingRequest.id}`, {
+        method: 'DELETE',
+      });
+      setSuccessMsg(`Permohonan ${deletingRequest.registration_number} berhasil dihapus.`);
+      setDeletingRequest(null);
+      await loadPortalData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus permohonan.');
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteObjection = async () => {
+    if (!deletingObjection) return;
+    setLoading(true);
+    setError('');
+    try {
+      await apiRequest(`${apiBase}/a3n/objections/${deletingObjection.id}`, {
+        method: 'DELETE',
+      });
+      setSuccessMsg(`Keberatan ${deletingObjection.objection_number} berhasil dihapus.`);
+      setDeletingObjection(null);
+      await loadPortalData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus keberatan.');
+      setLoading(false);
+    }
+  };
+
   const getRoleBadge = (role: string) => {
     switch (role) {
+      case 'superadmin':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+            <Shield className="w-3 h-3 text-amber-600" /> Superadmin
+          </span>
+        );
       case 'admin':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -663,7 +756,7 @@ export const AdminPortal: React.FC = () => {
             </span>
           </button>
 
-          {currentAdmin?.role === 'admin' && (
+          {isAdminOrSuper && (
             <button
               onClick={() => setActiveTab('users')}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 transition-all ${
@@ -788,6 +881,20 @@ export const AdminPortal: React.FC = () => {
                           <span className="font-bold text-slate-700">Tujuan Penggunaan:</span> {request.purpose}
                         </div>
                       )}
+                      {(request.access_method || request.delivery_method) && (
+                        <div className="mt-2 pt-2 border-t border-slate-200/70 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                          {request.access_method && (
+                            <span>
+                              <strong className="text-slate-700">Cara Memperoleh:</strong> {request.access_method}
+                            </span>
+                          )}
+                          {request.delivery_method && (
+                            <span>
+                              <strong className="text-slate-700">Cara Salinan:</strong> {request.delivery_method}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="w-full lg:w-80 space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
@@ -825,11 +932,88 @@ export const AdminPortal: React.FC = () => {
                     <button
                       onClick={() => updateRequest(request)}
                       disabled={loading}
-                      className="w-full rounded-lg bg-emerald-800 hover:bg-emerald-900 transition-colors px-3 py-2 text-sm font-bold text-white disabled:bg-slate-400 flex items-center justify-center gap-1.5 shadow-sm"
+                      className="w-full rounded-lg bg-emerald-800 hover:bg-emerald-900 transition-colors px-3 py-2 text-sm font-bold text-white disabled:bg-slate-400 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
                     >
                       <Save className="w-4 h-4" />
                       Simpan Perubahan
                     </button>
+                    <div className="grid grid-cols-2 gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setPrintingRequest(request)}
+                        className="rounded-lg bg-white hover:bg-slate-100 border border-slate-300 transition-colors px-2.5 py-1.5 text-xs font-bold text-slate-800 flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+                        title="Cetak A4 atau Simpan PDF Formulir & Disposisi"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-emerald-700" />
+                        Cetak / PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadFormulirRtf(
+                            {
+                              requestId: request.id,
+                              nomorRegistrasi: request.registration_number,
+                              tanggalPengajuan: request.submitted_at,
+                              estimasiSelesai: request.estimated_completed_at,
+                              status: request.status,
+                              kategoriPemohon: request.applicant_category,
+                              namaLengkap: request.full_name,
+                              nik: request.national_id,
+                              nomorTelepon: request.phone,
+                              email: request.email,
+                              alamat: request.address,
+                              pekerjaan: request.occupation,
+                              klasifikasiInformasi: request.information_classification,
+                              rincianInformasi: request.information_detail,
+                              tujuanPenggunaan: request.purpose,
+                              caraMemperoleh: request.access_method,
+                              caraMendapatkanSalinan: request.delivery_method,
+                              catatanPetugas: request.staff_note,
+                              dokumenIdentitasMeta: request.document,
+                            },
+                            {
+                              petugasName: currentAdmin?.name || 'Petugas PPID',
+                              includeDisposisi: true,
+                              disposisiTarget: 'PPID Pelaksana Kepaniteraan / Hukum',
+                              disposisiCatatan:
+                                request.staff_note ||
+                                'Mohon dilakukan penelusuran dan penyiapan informasi/dokumen sesuai ketentuan SK KMA 2-144/KMA/SK/VIII/2022.',
+                              includeHakPemohon: true,
+                              includeLampiranDokumen: Boolean(request.document),
+                            }
+                          )
+                        }
+                        className="rounded-lg bg-white hover:bg-blue-50 border border-blue-200 transition-colors px-2.5 py-1.5 text-xs font-bold text-blue-800 flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+                        title="Unduh Formulir & Disposisi format Word RTF"
+                      >
+                        <FileDown className="w-3.5 h-3.5 text-blue-600" />
+                        Unduh RTF
+                      </button>
+                    </div>
+
+                    {isSuperAdmin && (
+                      <div className="pt-2 border-t border-slate-200 flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setEditingRequest(request)}
+                          className="flex-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 transition-colors px-2.5 py-1.5 text-xs font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+                          title="Edit lengkap permohonan (Khusus Superadmin)"
+                        >
+                          <Edit2 className="w-3.5 h-3.5 text-amber-700" />
+                          Edit Data
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingRequest(request)}
+                          className="flex-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 transition-colors px-2.5 py-1.5 text-xs font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+                          title="Hapus permohonan (Khusus Superadmin)"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-rose-700" />
+                          Hapus
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </article>
@@ -918,6 +1102,17 @@ export const AdminPortal: React.FC = () => {
                       <Save className="w-4 h-4" />
                       Simpan Keberatan
                     </button>
+                    {isSuperAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => setDeletingObjection(objection)}
+                        className="w-full rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 transition-colors px-2.5 py-1.5 text-xs font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+                        title="Hapus data keberatan (Khusus Superadmin)"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 text-rose-700" />
+                        Hapus Keberatan
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
@@ -932,7 +1127,7 @@ export const AdminPortal: React.FC = () => {
         )}
 
         {/* TAB 3: MANAJEMEN PENGGUNA (CRUD) */}
-        {activeTab === 'users' && currentAdmin?.role === 'admin' && (
+        {activeTab === 'users' && isAdminOrSuper && (
           <section className="space-y-4">
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -968,7 +1163,7 @@ export const AdminPortal: React.FC = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {users.map((u) => {
-                      const isCurrent = u.id === currentAdmin.id;
+                      const isCurrent = u.id === currentAdmin?.id;
                       return (
                         <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
                           <td className="px-4 py-3.5">
@@ -1122,6 +1317,9 @@ export const AdminPortal: React.FC = () => {
                   <option value="petugas">Petugas Layanan (Verifikasi & kelola permohonan)</option>
                   <option value="atasan_ppid">Atasan PPID (Tanggapi keberatan informasi)</option>
                   <option value="admin">Administrator (Hak akses penuh & kelola akun)</option>
+                  {isSuperAdmin && (
+                    <option value="superadmin">Superadmin (Hak tertinggi: edit/hapus data)</option>
+                  )}
                 </select>
               </div>
 
@@ -1234,6 +1432,9 @@ export const AdminPortal: React.FC = () => {
                   <option value="petugas">Petugas Layanan (Verifikasi & kelola permohonan)</option>
                   <option value="atasan_ppid">Atasan PPID (Tanggapi keberatan informasi)</option>
                   <option value="admin">Administrator (Hak akses penuh & kelola akun)</option>
+                  {isSuperAdmin && (
+                    <option value="superadmin">Superadmin (Hak tertinggi: edit/hapus data)</option>
+                  )}
                 </select>
               </div>
 
@@ -1302,6 +1503,354 @@ export const AdminPortal: React.FC = () => {
                 className="px-5 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 transition-colors text-sm font-bold text-white shadow-sm disabled:bg-slate-400"
               >
                 {loading ? 'Menghapus...' : 'Ya, Hapus Pengguna'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: CETAK FORMULIR PERMOHONAN & DISPOSISI PPID */}
+      {printingRequest && (
+        <FormulirCetakModal
+          data={{
+            requestId: printingRequest.id,
+            nomorRegistrasi: printingRequest.registration_number,
+            tanggalPengajuan: printingRequest.submitted_at,
+            estimasiSelesai: printingRequest.estimated_completed_at,
+            status: printingRequest.status,
+            kategoriPemohon: printingRequest.applicant_category,
+            namaLengkap: printingRequest.full_name,
+            nik: printingRequest.national_id,
+            nomorTelepon: printingRequest.phone,
+            email: printingRequest.email,
+            alamat: printingRequest.address,
+            pekerjaan: printingRequest.occupation,
+            klasifikasiInformasi: printingRequest.information_classification,
+            rincianInformasi: printingRequest.information_detail,
+            tujuanPenggunaan: printingRequest.purpose,
+            caraMemperoleh: printingRequest.access_method,
+            caraMendapatkanSalinan: printingRequest.delivery_method,
+            catatanPetugas: printingRequest.staff_note,
+            dokumenIdentitasMeta: printingRequest.document,
+          }}
+          defaultPetugasName={currentAdmin?.name || 'Petugas Layanan Informasi PPID'}
+          defaultShowDisposisi={true}
+          onClose={() => setPrintingRequest(null)}
+        />
+      )}
+
+      {/* MODAL: EDIT PERMOHONAN INFORMASI (KHUSUS SUPERADMIN) */}
+      {editingRequest && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 my-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+                  <Edit2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">Edit Data Permohonan (Superadmin)</h3>
+                  <p className="text-xs text-slate-500 font-mono font-semibold">{editingRequest.registration_number}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setEditingRequest(null)}
+                className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditRequest} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Nama Lengkap Pemohon *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={editingRequest.full_name}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, full_name: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    NIK / Nomor Identitas *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={editingRequest.national_id || ''}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, national_id: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Email *
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    value={editingRequest.email}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, email: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Nomor Telepon / WhatsApp
+                  </label>
+                  <input
+                    type="text"
+                    value={editingRequest.phone || ''}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, phone: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Kategori Pemohon
+                  </label>
+                  <input
+                    type="text"
+                    value={editingRequest.applicant_category || ''}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, applicant_category: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Pekerjaan / Instansi
+                  </label>
+                  <input
+                    type="text"
+                    value={editingRequest.occupation || ''}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, occupation: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Alamat Lengkap *
+                </label>
+                <textarea
+                  required
+                  rows={2}
+                  value={editingRequest.address || ''}
+                  onChange={(e) =>
+                    setEditingRequest({ ...editingRequest, address: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Rincian Informasi yang Diminta *
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={editingRequest.information_detail}
+                  onChange={(e) =>
+                    setEditingRequest({ ...editingRequest, information_detail: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Tujuan Penggunaan Informasi *
+                </label>
+                <textarea
+                  required
+                  rows={2}
+                  value={editingRequest.purpose || ''}
+                  onChange={(e) =>
+                    setEditingRequest({ ...editingRequest, purpose: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Cara Memperoleh Informasi
+                  </label>
+                  <input
+                    type="text"
+                    value={editingRequest.access_method || ''}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, access_method: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Cara Mendapatkan Salinan
+                  </label>
+                  <input
+                    type="text"
+                    value={editingRequest.delivery_method || ''}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, delivery_method: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Status Layanan
+                  </label>
+                  <select
+                    value={editingRequest.status}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, status: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  >
+                    {STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Catatan Petugas
+                  </label>
+                  <input
+                    type="text"
+                    value={editingRequest.staff_note || ''}
+                    onChange={(e) =>
+                      setEditingRequest({ ...editingRequest, staff_note: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingRequest(null)}
+                  className="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-5 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 transition-colors text-sm font-bold text-white shadow-sm disabled:bg-slate-400 cursor-pointer"
+                >
+                  {loading ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: KONFIRMASI HAPUS PERMOHONAN (KHUSUS SUPERADMIN) */}
+      {deletingRequest && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-4">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900">Hapus Permohonan Informasi?</h3>
+            <p className="text-sm text-slate-600 mt-2">
+              Apakah Anda yakin ingin menghapus permohonan{' '}
+              <strong className="text-slate-900">{deletingRequest.registration_number}</strong> atas nama{' '}
+              <strong className="text-slate-900">{deletingRequest.full_name}</strong>?
+            </p>
+            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5 mt-3">
+              Tindakan ini permanen. Seluruh riwayat dan berkas terkait permohonan ini akan dihapus dari sistem.
+            </p>
+
+            <div className="flex justify-end gap-2.5 mt-6">
+              <button
+                type="button"
+                onClick={() => setDeletingRequest(null)}
+                className="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteRequest}
+                disabled={loading}
+                className="px-5 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 transition-colors text-sm font-bold text-white shadow-sm disabled:bg-slate-400 cursor-pointer"
+              >
+                {loading ? 'Menghapus...' : 'Ya, Hapus Permohonan'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: KONFIRMASI HAPUS KEBERATAN (KHUSUS SUPERADMIN) */}
+      {deletingObjection && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-4">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900">Hapus Keberatan Informasi?</h3>
+            <p className="text-sm text-slate-600 mt-2">
+              Apakah Anda yakin ingin menghapus pengajuan keberatan{' '}
+              <strong className="text-slate-900">{deletingObjection.objection_number}</strong> atas nama{' '}
+              <strong className="text-slate-900">{deletingObjection.applicant_name}</strong>?
+            </p>
+            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5 mt-3">
+              Tindakan ini permanen dan akan menghapus catatan keberatan ini dari basis data.
+            </p>
+
+            <div className="flex justify-end gap-2.5 mt-6">
+              <button
+                type="button"
+                onClick={() => setDeletingObjection(null)}
+                className="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteObjection}
+                disabled={loading}
+                className="px-5 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 transition-colors text-sm font-bold text-white shadow-sm disabled:bg-slate-400 cursor-pointer"
+              >
+                {loading ? 'Menghapus...' : 'Ya, Hapus Keberatan'}
               </button>
             </div>
           </div>

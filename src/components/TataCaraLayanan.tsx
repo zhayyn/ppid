@@ -26,7 +26,7 @@ export const TataCaraLayanan: React.FC<TataCaraProps> = ({
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl mx-auto">
-            Dan apabila tidak menepati janji layanan ini, kami siap menerima sanksi sesuai dengan peraturan perundang-undangan yang berlaku. 
+            Dan apabila tidak menepati janji layanan ini, kami siap menerima sanksi sesuai dengan peraturan perundang-undangan yang berlaku.
             Pelayanan kami berlandaskan prinsip transparansi, akuntabilitas, non-diskriminatif, dan tanpa gratifikasi.
           </p>
 
@@ -183,7 +183,7 @@ export const TataCaraLayanan: React.FC<TataCaraProps> = ({
               1
             </span>
             <div className="text-xs text-slate-700 leading-relaxed">
-              <strong className="text-slate-900">Pengajuan ke Atasan PPID:</strong> Pemohon mengajukan keberatan tertulis kepada Ketua Pengadilan Agama Semarang selaku Atasan PPID paling lambat <strong>30 (tiga puluh) hari kerja</strong> sejak ditemukannya alasan keberatan.
+              <strong className="text-slate-900">Pengajuan ke Atasan PPID:</strong> Pemohon mengajukan keberatan tertulis kepada Sekretaris Pengadilan Agama Semarang selaku Atasan PPID paling lambat <strong>30 (tiga puluh) hari kerja</strong> sejak ditemukannya alasan keberatan.
             </div>
           </div>
 

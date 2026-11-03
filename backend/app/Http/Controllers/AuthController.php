@@ -26,7 +26,7 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'admin' => $user->only(['id', 'name', 'email', 'role']),
+            'admin' => $this->presentAdmin($user),
         ]);
     }
 
@@ -38,6 +38,21 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json(['admin' => $request->user()->only(['id', 'name', 'email', 'role'])]);
+        return response()->json(['admin' => $this->presentAdmin($request->user())]);
+    }
+
+    private function presentAdmin(User $user): array
+    {
+        $superEmail = strtolower((string) config('services.lawangsewu.superadmin_email', 'dbprakom@gmail.com'));
+        $isSuperAdmin = $user->role === 'superadmin'
+            || ($superEmail !== '' && strtolower((string) $user->email) === $superEmail);
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $isSuperAdmin && $user->role === 'admin' ? 'superadmin' : $user->role,
+            'is_superadmin' => $isSuperAdmin,
+        ];
     }
 }

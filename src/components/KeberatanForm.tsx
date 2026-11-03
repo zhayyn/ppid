@@ -116,7 +116,7 @@ export const KeberatanForm: React.FC<KeberatanFormProps> = ({ onSuccessSubmitKeb
           Formulir Pernyataan Keberatan atas Permohonan Informasi Publik
         </h2>
         <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Ditujukan kepada <strong>Atasan PPID (Ketua Pengadilan Agama Semarang Kelas 1-A)</strong> apabila permohonan informasi tidak ditanggapi, ditolak tidak berdasar, atau tidak sesuai ketentuan.
+          Ditujukan kepada <strong>Atasan PPID (Sekretaris Pengadilan Agama Semarang Kelas 1-A)</strong> apabila permohonan informasi tidak ditanggapi, ditolak tidak berdasar, atau tidak sesuai ketentuan.
         </p>
       </div>
 

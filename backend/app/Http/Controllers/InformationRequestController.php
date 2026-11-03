@@ -111,10 +111,32 @@ class InformationRequestController extends Controller
 
     public function update(Request $request, InformationRequest $informationRequest): JsonResponse
     {
-        $data = $request->validate([
+        $user = $request->user();
+        $isSuperAdmin = $this->isSuperAdmin($user);
+
+        $rules = [
             'status' => ['required', 'string', 'in:' . implode(',', self::STATUSES)],
             'staff_note' => ['nullable', 'string', 'max:5000'],
-        ]);
+        ];
+
+        if ($isSuperAdmin) {
+            $rules = array_merge($rules, [
+                'applicant_category' => ['sometimes', 'required', 'string', 'max:50'],
+                'full_name' => ['sometimes', 'required', 'string', 'max:150'],
+                'national_id' => ['sometimes', 'required', 'digits:16'],
+                'phone' => ['sometimes', 'required', 'string', 'max:30'],
+                'email' => ['sometimes', 'required', 'email', 'max:150'],
+                'address' => ['sometimes', 'required', 'string', 'max:2000'],
+                'occupation' => ['nullable', 'string', 'max:100'],
+                'information_classification' => ['sometimes', 'required', 'string', 'max:100'],
+                'information_detail' => ['sometimes', 'required', 'string', 'max:10000'],
+                'purpose' => ['sometimes', 'required', 'string', 'max:5000'],
+                'access_method' => ['sometimes', 'required', 'string', 'max:150'],
+                'delivery_method' => ['sometimes', 'required', 'string', 'max:100'],
+            ]);
+        }
+
+        $data = $request->validate($rules);
 
         DB::transaction(function () use ($data, $informationRequest, $request): void {
             $oldStatus = $informationRequest->status;
@@ -129,7 +151,35 @@ class InformationRequestController extends Controller
             }
         });
 
-        return response()->json(['data' => $informationRequest->fresh()]);
+        return response()->json(['data' => $informationRequest->fresh()->load('document')]);
+    }
+
+    public function destroy(Request $request, InformationRequest $informationRequest): JsonResponse
+    {
+        abort_unless(
+            $this->isSuperAdmin($request->user()),
+            403,
+            'Akses ditolak. Hanya Superadmin yang dapat menghapus data permohonan informasi.'
+        );
+
+        DB::transaction(function () use ($informationRequest): void {
+            $informationRequest->histories()->delete();
+            $informationRequest->delete();
+        });
+
+        return response()->json(['message' => 'Permohonan informasi berhasil dihapus.']);
+    }
+
+    private function isSuperAdmin($user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        if ($user->role === 'superadmin') {
+            return true;
+        }
+        $superEmail = strtolower((string) config('services.lawangsewu.superadmin_email', 'dbprakom@gmail.com'));
+        return $superEmail !== '' && strtolower((string) $user->email) === $superEmail;
     }
 
     private function registrationNumber(): string

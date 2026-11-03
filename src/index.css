@@ -156,8 +156,9 @@ html.dark textarea::placeholder {
     print-color-adjust: exact !important;
   }
 
-  /* Sembunyikan elemen latar belakang utama saat modal tanda terima dicetak */
-  body.has-print-modal > #root > div > *:not(:has(.print-modal-overlay)) {
+  /* Sembunyikan elemen latar belakang utama saat modal tanda terima / disposisi dicetak */
+  body.has-print-modal > #root > * > *:not(:has(.print-modal-overlay)):not(.print-modal-overlay),
+  body.has-print-modal *:has(> .print-modal-overlay) > *:not(.print-modal-overlay) {
     display: none !important;
   }
 

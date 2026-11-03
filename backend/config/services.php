@@ -42,4 +42,9 @@ return [
         'redirect' => env('LAWANGSEWU_REDIRECT_URI', env('APP_URL', 'https://ppid.pa-semarang.go.id') . '/api/auth/sso/callback'),
     ],
 
+    // Token server-ke-server untuk Pusat Laporan Lawangsewu (hanya agregat, tanpa data pribadi).
+    'report_summary' => [
+        'token' => env('PPID_REPORT_TOKEN'),
+    ],
+
 ];

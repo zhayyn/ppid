@@ -80,20 +80,40 @@ class SsoController extends Controller
                 return redirect('/a3n?sso_error=' . urlencode('Email pengguna tidak terdaftar di akun Lawangsewu.'));
             }
 
-            // Map role: superadmin/admin in Lawangsewu becomes admin in PPID, others become petugas
-            $role = (!empty($lawangsewuUser['is_superadmin']) || ($lawangsewuUser['role'] ?? '') === 'admin') 
-                ? 'admin' 
-                : 'petugas';
+            // Sinkronisasi role PPID dari Lawangsewu SSO (mendukung superadmin, admin, atasan_ppid, petugas, atau none)
+            $ppidRole = $lawangsewuUser['ppid_role'] ?? null;
+            if ($ppidRole === 'none') {
+                return redirect('/a3n?sso_error=' . urlencode('Akses PPID untuk akun Anda dinonaktifkan di portal SSO Lawangsewu.'));
+            }
 
-            $user = User::firstOrCreate(
-                ['email' => $email],
-                [
+            if (!in_array($ppidRole, ['superadmin', 'admin', 'atasan_ppid', 'petugas'], true)) {
+                if (!empty($lawangsewuUser['is_superadmin'])) {
+                    $ppidRole = 'superadmin';
+                } elseif (($lawangsewuUser['role'] ?? '') === 'admin') {
+                    $ppidRole = 'admin';
+                } elseif (($lawangsewuUser['role'] ?? '') === 'useradmin') {
+                    $ppidRole = 'atasan_ppid';
+                } else {
+                    $ppidRole = 'petugas';
+                }
+            }
+
+            $existingUser = User::where('email', $email)->first();
+            if ($existingUser) {
+                $existingUser->update([
+                    'name' => $lawangsewuUser['name'] ?? $lawangsewuUser['alias'] ?? $existingUser->name,
+                    'role' => $ppidRole,
+                ]);
+                $user = $existingUser->fresh();
+            } else {
+                $user = User::create([
+                    'email' => $email,
                     'name' => $lawangsewuUser['name'] ?? $lawangsewuUser['alias'] ?? 'Aparatur PA Semarang',
                     'password' => Str::random(32),
-                    'role' => $role,
+                    'role' => $ppidRole,
                     'is_active' => true,
-                ]
-            );
+                ]);
+            }
 
             if (!$user->is_active) {
                 return redirect('/a3n?sso_error=' . urlencode('Akun PPID Anda dinonaktifkan oleh administrator.'));

@@ -1,154 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Favicon PPID Pengadilan Agama Semarang: emas-putih, ikon informasi -->
   <defs>
-    <!-- Background Shield Gradients -->
-    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#064e3b" />
-      <stop offset="60%" stop-color="#022c22" />
-      <stop offset="100%" stop-color="#0f172a" />
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fdf6e3"/>
     </linearGradient>
-
-    <!-- Gold Gradients for Frame and Scales -->
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fef08a" />
-      <stop offset="50%" stop-color="#f59e0b" />
-      <stop offset="100%" stop-color="#b45309" />
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d365"/>
+      <stop offset="0.5" stop-color="#d4a017"/>
+      <stop offset="1" stop-color="#a66f00"/>
     </linearGradient>
-
-    <linearGradient id="goldGleam" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
-      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.2" />
+    <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9c46a"/>
+      <stop offset="1" stop-color="#b8860b"/>
     </linearGradient>
-
-    <!-- Emerald Glow -->
-    <radialGradient id="emeraldGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#34d399" stop-opacity="0.45" />
-      <stop offset="80%" stop-color="#059669" stop-opacity="0.1" />
-      <stop offset="100%" stop-color="#059669" stop-opacity="0" />
-    </radialGradient>
-
-    <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="1.2" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
-
-    <style>
-      /* Responsive Dark/Light Tab Support */
-      @media (prefers-color-scheme: dark) {
-        .shield-bg { fill: #042f24; stroke: #34d399; }
-        .ambient-glow { opacity: 0.85; }
-        .outer-ring { stroke: #fbbf24; }
-        .ppid-tag { fill: #10b981; }
-      }
-
-      @media (prefers-color-scheme: light) {
-        .shield-bg { fill: #064e3b; stroke: #047857; }
-        .ambient-glow { opacity: 0.45; }
-        .outer-ring { stroke: #d97706; }
-        .ppid-tag { fill: #059669; }
-      }
-
-      /* Elegant Micro-Animations */
-      @keyframes slowRays {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-
-      @keyframes gentleBalance {
-        0%, 100% { transform: rotate(0deg); }
-        30% { transform: rotate(2.4deg); }
-        70% { transform: rotate(-2.4deg); }
-      }
-
-      @keyframes radiantPulse {
-        0%, 100% { opacity: 0.35; transform: scale(0.96); }
-        50% { opacity: 0.75; transform: scale(1.04); }
-      }
-
-      @keyframes sheenShift {
-        0%, 100% { opacity: 0.7; }
-        50% { opacity: 1; }
-      }
-
-      .rays-group {
-        transform-origin: 32px 30px;
-        animation: slowRays 28s linear infinite;
-      }
-
-      .scales-beam-group {
-        transform-origin: 32px 24px;
-        animation: gentleBalance 6.5s ease-in-out infinite;
-      }
-
-      .pulse-core {
-        transform-origin: 32px 30px;
-        animation: radiantPulse 4s ease-in-out infinite;
-      }
-
-      .gold-element {
-        animation: sheenShift 3.5s ease-in-out infinite;
-      }
-    </style>
   </defs>
 
-  <!-- Ambient Outer Glow -->
-  <circle cx="32" cy="32" r="30" fill="url(#emeraldGlow)" class="ambient-glow pulse-core" />
+  <!-- Latar putih dengan bingkai emas -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="url(#goldRim)" stroke-width="3"/>
 
-  <!-- Background Shield (Heraldic Poly / Circular Base with double gold rim) -->
-  <rect x="5" y="5" width="54" height="54" rx="14" fill="url(#shieldGrad)" class="shield-bg" stroke="url(#goldGrad)" stroke-width="1.8" />
-  <rect x="7.5" y="7.5" width="49" height="49" rx="11.5" fill="none" stroke="#fef08a" stroke-width="0.6" stroke-opacity="0.4" />
+  <!-- Lingkaran emas -->
+  <circle cx="32" cy="32" r="22" fill="url(#gold)"/>
+  <circle cx="32" cy="32" r="22" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.2"/>
 
-  <!-- Rotating Starburst Rays in Background (Transparent Gold) -->
-  <g class="rays-group">
-    <path d="M32 10 L33.2 26 L32 28 L30.8 26 Z" fill="#fbbf24" opacity="0.18" />
-    <path d="M32 50 L33.2 34 L32 32 L30.8 34 Z" fill="#fbbf24" opacity="0.18" />
-    <path d="M12 30 L28 31.2 L30 30 L28 28.8 Z" fill="#fbbf24" opacity="0.18" />
-    <path d="M52 30 L36 31.2 L34 30 L36 28.8 Z" fill="#fbbf24" opacity="0.18" />
-    <path d="M18 16 L30 27 L32 28 L29 30 Z" fill="#fbbf24" opacity="0.12" />
-    <path d="M46 44 L34 33 L32 32 L35 30 Z" fill="#fbbf24" opacity="0.12" />
-    <path d="M46 16 L34 27 L32 28 L35 30 Z" fill="#fbbf24" opacity="0.12" />
-    <path d="M18 44 L30 33 L32 32 L29 30 Z" fill="#fbbf24" opacity="0.12" />
-  </g>
-
-  <!-- Central Pillar & Base of Justice (Fixed Vertical Axis) -->
-  <g id="pillar">
-    <!-- Pillar Finial (Top Star / Arrow of Truth) -->
-    <path d="M32 14 L34 18 L32 20 L30 18 Z" fill="#fef08a" filter="url(#glowFilter)" />
-    <!-- Vertical Column -->
-    <path d="M31.2 19 L32.8 19 L32.6 42 L31.4 42 Z" fill="url(#goldGrad)" />
-    <!-- Pedestal Base -->
-    <path d="M26 42 L38 42 L40 44 L24 44 Z" fill="url(#goldGrad)" />
-  </g>
-
-  <!-- Animated Scales of Justice (Tilts smoothly like real judicial balance) -->
-  <g class="scales-beam-group">
-    <!-- Horizontal Crossbeam -->
-    <path d="M16 23.8 Q32 21.8 48 23.8 L48 24.8 Q32 23.2 16 24.8 Z" fill="url(#goldGrad)" />
-    <!-- Central Pivot Joint -->
-    <circle cx="32" cy="24" r="2.2" fill="#fef08a" stroke="#b45309" stroke-width="0.8" />
-
-    <!-- Left Scale (Chains and Pan) -->
-    <g id="left-pan">
-      <line x1="17" y1="24.5" x2="13" y2="33" stroke="#fde047" stroke-width="0.7" opacity="0.85" />
-      <line x1="17" y1="24.5" x2="21" y2="33" stroke="#fde047" stroke-width="0.7" opacity="0.85" />
-      <!-- Left Pan Bowl -->
-      <path d="M11.5 33 Q17 37 22.5 33 Z" fill="url(#goldGrad)" stroke="#fef08a" stroke-width="0.6" />
-    </g>
-
-    <!-- Right Scale (Chains and Pan) -->
-    <g id="right-pan">
-      <line x1="47" y1="24.5" x2="43" y2="33" stroke="#fde047" stroke-width="0.7" opacity="0.85" />
-      <line x1="47" y1="24.5" x2="51" y2="33" stroke="#fde047" stroke-width="0.7" opacity="0.85" />
-      <!-- Right Pan Bowl -->
-      <path d="M41.5 33 Q47 37 52.5 33 Z" fill="url(#goldGrad)" stroke="#fef08a" stroke-width="0.6" />
-    </g>
-  </g>
-
-  <!-- Lower Ribbon Badge: "PPID" with Emerald Background & Gold Border -->
-  <g id="badge" class="gold-element">
-    <rect x="18" y="47.5" width="28" height="9" rx="3.5" fill="#022c22" stroke="url(#goldGrad)" stroke-width="0.9" />
-    <text x="32" y="54" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="5.4" font-weight="900" fill="#fef08a" letter-spacing="1.4">PPID</text>
-  </g>
-
-  <!-- Subtle Top Left Light Reflection -->
-  <path d="M9 13 Q16 7 24 6.5" fill="none" stroke="url(#goldGleam)" stroke-width="1.2" stroke-linecap="round" />
+  <!-- Ikon informasi "i" putih -->
+  <circle cx="32" cy="20.5" r="4" fill="#ffffff"/>
+  <path d="M27 27.5 H35 V42 H38 V46 H26 V42 H29 V31.5 H27 Z" fill="#ffffff"/>
 </svg>

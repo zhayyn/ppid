@@ -137,8 +137,8 @@ export const SEARCH_INDEX: SearchItem[] = [
     id: 'sop-keberatan',
     title: 'Tata Cara Pengajuan Keberatan Informasi Publik ke Atasan PPID',
     category: 'Prosedur & SOP',
-    description: 'Apabila permohonan ditolak atau tidak ditanggapi dalam 10 hari kerja, pemohon dapat mengajukan keberatan kepada Ketua PA Semarang.',
-    keywords: ['keberatan', 'komplain', 'banding', 'sengketa', 'atasan ppid', 'ketua pa', 'ditolak', 'tidak dijawab', '30 hari'],
+    description: 'Apabila permohonan ditolak atau tidak ditanggapi dalam 10 hari kerja, pemohon dapat mengajukan keberatan kepada Atasan PPID (Sekretaris PA Semarang).',
+    keywords: ['keberatan', 'komplain', 'banding', 'sengketa', 'atasan ppid', 'sekretaris pa', 'ditolak', 'tidak dijawab', '30 hari'],
     actionType: 'navigate_tab',
     actionTarget: 'keberatan',
     meta: 'UU KIP No. 14/2008 Pasal 35',
@@ -189,13 +189,13 @@ export const SEARCH_INDEX: SearchItem[] = [
   // Profil & Regulasi
   {
     id: 'profil-struktur',
-    title: 'Struktur Organisasi PPID Pengadilan Agama Semarang',
+    title: 'Struktur Organisasi & SK PPID Pengadilan Agama Semarang Tahun 2026',
     category: 'Profil & Regulasi',
-    description: 'Susunan Atasan PPID (Ketua PA Semarang), PPID Utama (Sekretaris), PPID Pelaksana (Panitera & Panmud), dan Meja PTSP.',
-    keywords: ['struktur', 'organisasi', 'pejabat', 'atasan ppid', 'ketua', 'sekretaris', 'panitera', 'petugas ptsp', 'bagan'],
+    description: 'SK KPA No. 24/KPA.W11-A1/SK.HM1.1/I/2026: Dewan Pertimbangan (Ketua, Wakil Ketua, Panitera), Atasan PPID (Sekretaris), PPID (Panmud Hukum), PPID Pelaksana, dan Petugas Layanan Informasi.',
+    keywords: ['struktur', 'organisasi', 'pejabat', 'dewan pertimbangan', 'atasan ppid', 'ppid pelaksana', 'ketua', 'sekretaris', 'panitera', 'sk ppid', '24/kpa', 'bagan'],
     actionType: 'navigate_tab',
     actionTarget: 'profil',
-    meta: 'SK KMA 2-144/2022',
+    meta: 'SK KPA 24/KPA.W11-A1/SK.HM1.1/I/2026',
   },
   {
     id: 'profil-visimisi',

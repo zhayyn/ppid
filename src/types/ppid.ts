@@ -73,4 +73,5 @@ export interface DokumenDIP {
   ukuran?: string;
   keterangan: string;
   dapatDiakses: boolean;
+  fileUrl?: string;
 }

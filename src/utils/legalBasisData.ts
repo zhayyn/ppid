@@ -63,14 +63,14 @@ export const LEGAL_BASIS_REGISTRY: Record<string, LegalBasisItem> = {
   'sk-kpa-semarang': {
     id: 'sk-kpa-semarang',
     shortLabel: 'SK Penunjukan Tim PPID PA Semarang',
-    nomorResmi: 'SK KPA Semarang No. W11-A1/412/OT.01.3/I/2026',
+    nomorResmi: 'SK KPA Semarang No. 24/KPA.W11-A1/SK.HM1.1/I/2026',
     tahun: '2026',
     instansi: 'Ketua Pengadilan Agama Semarang Kelas 1-A',
-    tentang: 'Penunjukan Pejabat Pengelola Informasi dan Dokumentasi (PPID)',
+    tentang: 'Penunjukan Pejabat Pengelola Informasi dan Dokumentasi (PPID) Pengadilan Agama Semarang (Tanggal 2 Januari 2026)',
     status: 'Mengikat',
     kategori: 'SK Ketua PA',
-    ringkasan: 'Menetapkan susunan Atasan PPID, PPID Utama (Sekretaris), PPID Pelaksana (Panitera & Kasubbag), serta Petugas Meja Informasi PTSP.',
-    directLink: 'https://pa-semarang.go.id',
+    ringkasan: 'Menetapkan susunan Dewan Pertimbangan (Ketua, Wakil Ketua, Panitera), Atasan PPID (Sekretaris), PPID (Panitera Muda Hukum), PPID Pelaksana (Para Panmud & Kasubag), serta Petugas Layanan Informasi.',
+    directLink: '/assets/sk-ppid-pa-semarang-2026.pdf',
   },
   'pp-5-2019': {
     id: 'pp-5-2019',
