@@ -1,248 +1,108 @@
-# PPID Laravel 13
+# PPID Digital Platform — Portal Layanan Informasi Publik & Keberatan
 
-Aplikasi PPID ini memakai React/Vite sebagai frontend dan Laravel 13 sebagai API/backend. Target production adalah Ubuntu 24.04 LTS dengan Docker Engine, MariaDB, Redis, PHP-FPM, Nginx, ClamAV, worker, scheduler, dan Cloudflare Tunnel.
+*Containerized e-PPID public information request, ticketing, and objection portal built with React/Vite and Laravel 13 behind a zero-exposed-port Cloudflare Tunnel stack.*
 
-## Arsitektur production
+**PPID Digital Platform** menyelesaikan kebutuhan lembaga peradilan dan instansi publik dalam menyelenggarakan layanan keterbukaan informasi publik (permohonan informasi, pengajuan keberatan, pelacakan tiket real-time, serta manajemen Daftar Informasi Publik) secara aman dan teraudit. Aplikasi memisahkan frontend **React/Vite** dan API **Laravel 13** dalam ekosistem kontainer terisolasi dengan pemindaian antivirus **ClamAV** wajib pada setiap dokumen unggahan dan akses publik penuh melalui **Cloudflare Tunnel**.
+
+---
+
+## Fitur Utama
+
+- **Portal Layanan Informasi Publik (`src/components/`):** Formulir permohonan informasi (`PermohonanForm`), pengajuan keberatan (`KeberatanForm`), pelacakan status tiket real-time (`TrackingTiket`), Daftar Informasi Publik (`DaftarInformasiPublik`) dengan pencarian cepat `Ctrl+K`, serta ekspor formulir cetak & dokumen RTF (`formulirRtfExport.ts`).
+- **Aksesibilitas & Antarmuka Tribahasa (`TopBarAccessibility`, `translations.ts`):** Dukungan 3 bahasa (**Indonesia, Inggris, Arab**), pengaturan ukuran teks (`normal`, `lg`, `xl`), dan mode gelap/terang.
+- **Portal Admin & SSO Hybrid (`/a3n`, `AdminPortal`, `SsoController`):** Manajemen permohonan, keberatan, unduh dokumen terenkripsi, manajemen pengguna berbasis Laravel Sanctum, serta integrasi opsional SSO Lawangsewu dan endpoint agregat laporan server-ke-server (`PPID_REPORT_TOKEN`).
+- **Keamanan Unggahan & Karantina Antivirus (`UploadController`):** Pembatasan ukuran request/upload (Nginx & PHP 50 MB; validasi file Laravel maks. 5 MB PDF/JPG/PNG), verifikasi magic signature `%PDF-` atau struktur gambar, penyimpanan ber-UUID pada volume privat `quarantine/`, dan pemindaian socket TCP **ClamAV** (`zINSTREAM`) wajib sebelum dokumen diterima.
+
+---
+
+## Tech Stack & Arsitektur Singkat
+
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, Lucide Icons, Motion
+- **Backend API:** PHP `8.3+` / `8.4-FPM`, Laravel 13, Laravel Sanctum 4
+- **Database, Cache & Queue:** MariaDB 10.11, Redis 7 Alpine (`phpredis` untuk cache, session, & queue worker/scheduler)
+- **Infrastruktur & Keamanan:** Docker Compose, Nginx 1.27 Alpine (`:8080` internal), ClamAV antivirus daemon (`:3310`), Cloudflare Tunnel (`cloudflared`), Makefile
 
 ```text
 Cloudflare Tunnel
         |
         v
-cloudflared -> nginx:8080 -> app:9000 (PHP-FPM Laravel)
+cloudflared -> nginx:8080 -> app:9000 (PHP-FPM Laravel 13)
                                   |
                      +------------+------------+
                      v            v            v
                    db          redis        clamav
-                MariaDB       queue/cache   file scan
+                MariaDB      queue/cache   file scan
 ```
 
-Semua service berada di network internal `ppid-network`. Tidak ada port aplikasi yang dipublish ke host. Akses publik hanya melalui Cloudflare Tunnel.
-
-## Komponen Docker
-
-- `app`: Laravel 13 + PHP 8.3-FPM.
-- `nginx`: `nginx:1.27-alpine`, internal port 8080, meneruskan PHP ke `app:9000`.
-- `db`: `mariadb:10.11`.
-- `redis`: `redis:7-alpine` untuk cache, session, dan queue.
-- `worker`: image yang sama dengan app, menjalankan `queue:work`.
-- `scheduler`: image yang sama dengan app, menjalankan `schedule:work`.
-- `clamav`: pemeriksaan antivirus upload.
-- `cloudflared`: Cloudflare Tunnel menuju `http://nginx:8080`.
-
-## Persistent data
+> Seluruh layanan berjalan di jaringan internal `ppid-network` tanpa membuka port aplikasi ke host publik; akses eksternal hanya melalui Cloudflare Tunnel.
 
 ```text
-/media/storage/ppid-data/mysql    MariaDB
-/media/storage/ppid-data/redis    Redis AOF
-/media/storage/ppid-data/storage  Laravel storage dan upload
+ppid/
+├── src/                         # Frontend SPA React/Vite (formulir, tracking, admin portal, i18n)
+├── backend/
+│   ├── app/
+│   │   ├── Http/Controllers/    # Auth, InformationRequest, Objection, Upload, Sso, User, Spa
+│   │   └── Models/              # InformationRequest, Objection, RequestHistory, UploadedDocument
+│   ├── config/                  # Konfigurasi Laravel 13
+│   ├── database/migrations/     # Skema tabel permohonan, keberatan, riwayat & dokumen
+│   └── routes/api.php           # Endpoint publik (/requests, /objections) & admin (/a3n/*)
+├── docker/
+│   ├── entrypoint.sh            # Otomasi config/route/view cache & migrate saat startup
+│   ├── nginx.Dockerfile         # Image Nginx 1.27 internal
+│   ├── nginx.conf               # Aturan fastcgi & blokir akses .env/.log/.sql
+│   └── php.ini                  # Konfigurasi upload & memory PHP-FPM
+├── Dockerfile                   # Multi-stage build (Composer + Node 22 + PHP 8.4-FPM)
+├── docker-compose.yml           # Orkestrasi app, nginx, db, redis, worker, scheduler, clamav, cloudflared
+├── Makefile                     # Shortcut operasional (make up, down, logs, shell, migrate, build)
+└── .env.example                 # Template konfigurasi produksi & SSO
 ```
 
-Dokumen upload berada di storage privat Laravel dan tidak boleh disimpan di Git.
+---
 
-## Persiapan Ubuntu 24.04
+## Prasyarat & Cara Menjalankan Lokal / Produksi
 
-Di server `192.168.88.9`:
+1. **Prasyarat:**
+   - **Docker Engine** & **Docker Compose** (target produksi diuji pada Ubuntu 24.04 LTS).
+   - **Node.js `22+`** (bila menjalankan frontend Vite secara terpisah di mode pengembangan).
+2. **Konfigurasi Environment:**
+   ```bash
+   cp .env.example .env
+   chmod 600 .env
+   ```
+   Sesuaikan `APP_URL`, `MYSQL_*` / `DB_*`, `REDIS_PASSWORD`, `PPID_ALLOWED_ORIGIN`, dan `CLOUDFLARE_TUNNEL_TOKEN` pada `.env`.
+   Generate `APP_KEY` menggunakan container Composer/PHP sebelum menyalakan stack:
+   ```bash
+   docker run --rm -v "$(pwd)/backend:/app" -w /app composer:2 php artisan key:generate --show
+   ```
+3. **Persiapan Direktori Volume Persisten (Server Linux/Ubuntu):**
+   ```bash
+   sudo mkdir -p /media/storage/ppid-data/{mysql,redis,storage}
+   sudo chown -R 33:33 /media/storage/ppid-data/storage
+   sudo chmod 750 /media/storage/ppid-data/storage
+   ```
+4. **Build Image (pada Build Machine / CI) & Jalankan Layanan:**
+   ```bash
+   make build
+   make up
+   docker compose exec app php artisan ppid:create-admin
+   ```
+   *(Untuk mode pengembangan frontend terpisah: `npm install && npm run dev` di port `3000`.)*
+5. **Perintah Operasional (`Makefile`):**
+   - `make up` / `make down` / `make logs` / `make shell` / `make migrate` / `make config`.
+   - ⚠️ Jangan menjalankan `docker compose down -v` di lingkungan produksi agar volume data tidak terhapus.
 
-```bash
-sudo mkdir -p /opt/ppid
-sudo mkdir -p /media/storage/ppid-data/{mysql,redis,storage}
-sudo chown -R 33:33 /media/storage/ppid-data/storage
-sudo chmod 750 /media/storage/ppid-data/storage
-```
+---
 
-Docker Engine v29.1.3 sudah tersedia. Install Compose plugin bila belum ada:
+## Screenshots / Demo
 
-```bash
-sudo apt-get update
-sudo apt-get install -y docker-compose-plugin
-sudo docker compose version
-```
+| Tampilan | Pratinjau |
+| :--- | :--- |
+| Beranda Layanan Informasi Publik & Tracking Tiket | *(Tambahkan screenshot di sini)* |
+| Formulir Permohonan Informasi & Unggahan Terverifikasi | *(Tambahkan screenshot di sini)* |
+| Portal Admin (`/a3n`) & Riwayat Permohonan | *(Tambahkan screenshot di sini)* |
 
-## Environment production
+---
 
-Di `/opt/ppid`, buat file rahasia `.env` dari template:
+## Lisensi
 
-```bash
-cp .env.example .env
-chmod 600 .env
-nano .env
-```
-
-Isi minimal:
-
-```env
-APP_NAME=PPID
-APP_ENV=production
-APP_KEY=base64:GENERATE_REAL_KEY
-APP_DEBUG=false
-APP_URL=https://ppid.pa-semarang.go.id
-
-MYSQL_DATABASE=ppid_pa_semarang
-MYSQL_USER=ppid_user
-MYSQL_PASSWORD=STRONG_DATABASE_PASSWORD
-MYSQL_ROOT_PASSWORD=STRONG_ROOT_PASSWORD
-
-DB_CONNECTION=mariadb
-DB_HOST=db
-DB_PORT=3306
-DB_DATABASE=ppid_pa_semarang
-DB_USERNAME=ppid_user
-DB_PASSWORD=STRONG_DATABASE_PASSWORD
-
-REDIS_HOST=redis
-REDIS_PORT=6379
-REDIS_CLIENT=phpredis
-CACHE_STORE=redis
-SESSION_DRIVER=redis
-QUEUE_CONNECTION=redis
-
-CLOUDFLARE_TUNNEL_TOKEN=your_token_here
-PPID_ALLOWED_ORIGIN=https://ppid.pa-semarang.go.id
-```
-
-Generate `APP_KEY` sebelum deployment menggunakan Laravel container:
-
-```bash
-docker run --rm -v /opt/ppid/backend:/app -w /app composer:2 php artisan key:generate --show
-```
-
-Jangan commit `.env` atau token Cloudflare.
-
-## Build image sebelum production
-
-Constraint production: jangan memakai `docker compose up --build` di server production.
-
-Build dilakukan di build machine atau CI:
-
-```bash
-docker compose build app nginx
-```
-
-Push image ke registry internal/GHCR, atau export dan transfer:
-
-```bash
-docker save ppid-app:production ppid-nginx:production | gzip > ppid-images.tar.gz
-scp ppid-images.tar.gz ubuntu@192.168.88.9:/opt/ppid/
-```
-
-Di server:
-
-```bash
-cd /opt/ppid
-gunzip -c ppid-images.tar.gz | docker load
-```
-
-Pastikan image sudah ada:
-
-```bash
-docker image ls ppid-app ppid-nginx
-```
-
-## Deploy tanpa build di production
-
-```bash
-cd /opt/ppid
-docker compose up -d
-docker compose ps
-docker compose logs -f nginx app
-```
-
-Entrypoint container app menjalankan urutan berikut saat startup:
-
-```text
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan migrate --force
-php artisan storage:link --force
-php-fpm -F
-```
-
-Worker dan scheduler memakai image `ppid-app:production` yang sama, tetapi melewati entrypoint cache/migration dan langsung menjalankan command masing-masing.
-
-## Cloudflare Tunnel
-
-Di Cloudflare Zero Trust buat Public Hostname:
-
-```text
-ppid.pa-semarang.go.id
-```
-
-Service tujuan di dashboard Cloudflare:
-
-```text
-http://nginx:8080
-```
-
-Token tunnel disimpan hanya di `.env` server melalui `CLOUDFLARE_TUNNEL_TOKEN`. Container `cloudflared` tidak memerlukan port host.
-
-## Migration
-
-Migration resmi berada di:
-
-```text
-backend/database/migrations/
-```
-
-Menjalankan migration manual:
-
-```bash
-make migrate
-```
-
-atau:
-
-```bash
-docker compose exec app php artisan migrate --force
-```
-
-## Admin pertama
-
-```bash
-docker compose exec app php artisan ppid:create-admin
-```
-
-Login admin tersedia di:
-
-```text
-https://ppid.pa-semarang.go.id/a3n
-```
-
-## Upload security
-
-- Nginx membatasi request ke 50 MB.
-- PHP membatasi upload ke 50 MB.
-- Laravel memvalidasi PDF/JPG/PNG dan MIME content.
-- PDF diperiksa signature `%PDF-`.
-- File diberi UUID acak.
-- File disimpan di volume privat.
-- ClamAV wajib tersedia; jika scan gagal, file ditolak.
-- File tidak disajikan dari public web root.
-
-## Helper commands
-
-```bash
-make up       # start tanpa build
-make down     # stop service
-make logs     # follow logs
-make shell    # masuk ke app container
-make migrate  # jalankan migration
-make build    # hanya untuk build machine/CI
-make config   # validasi compose config
-```
-
-## Backup
-
-Database:
-
-```bash
-docker compose exec db sh -c 'exec mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"' > backup_ppid.sql
-```
-
-Backup juga direktori berikut secara terenkripsi:
-
-```text
-/media/storage/ppid-data/storage
-```
-
-Jangan menjalankan `docker compose down -v` pada production karena dapat menghapus data volume.
+Proyek ini dirilis di bawah lisensi [MIT](LICENSE).
